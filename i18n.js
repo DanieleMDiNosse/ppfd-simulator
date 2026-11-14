@@ -30,7 +30,11 @@
       floating_hint: "🖱️ Drag plant or sensor to change height z and lateral distance r",
       theory_title: "Photometric and Radiometric Analysis",
       theory_btn: "📖 Theory & Model",
+      share_btn: "🔗 Share Setup",
+      share_btn_title: "Copy shareable link with current parameters",
       particles_btn: "✨ Particles: ",
+      lbl_custom_min: "Optimal Min (µmol)",
+      lbl_custom_max: "Optimal Max (µmol)",
 
       hero_label: "Photon Flux Density (PPFD)",
 
@@ -43,17 +47,17 @@
       sec_metrics: "Real-Time Calculated Metrics",
       sec_visual: "Visual Options",
 
-      plant_monstera: "Monstera deliciosa / Borsigiana (100 - 250 µmol m⁻² s⁻¹)",
-      plant_pothos: "Pothos / Epipremnum aureum (60 - 160 µmol m⁻² s⁻¹)",
-      plant_philodendron: "Philodendron (Birkin, Micans, etc.) (80 - 180 µmol m⁻² s⁻¹)",
+      plant_monstera: "Monstera deliciosa / Borsigiana (120 - 250 µmol m⁻² s⁻¹)",
+      plant_pothos: "Pothos / Epipremnum aureum (70 - 160 µmol m⁻² s⁻¹)",
+      plant_philodendron: "Philodendron (Birkin, Micans, etc.) (90 - 180 µmol m⁻² s⁻¹)",
       plant_strelitzia: "Bird of Paradise / Strelitzia (250 - 550 µmol m⁻² s⁻¹)",
       plant_anthurium: "Anthurium (andraeanum / clarinervium) (90 - 200 µmol m⁻² s⁻¹)",
       plant_begonia: "Begonia (maculata / rex) (80 - 180 µmol m⁻² s⁻¹)",
-      plant_ficus: "Ficus elastica / Ficus lyrata (200 - 450 µmol m⁻² s⁻¹)",
-      plant_calathea: "Calathea / Maranta (Bright Shade) (50 - 110 µmol m⁻² s⁻¹)",
-      plant_sansevieria: "Snake Plant / ZZ Plant (35 - 90 µmol m⁻² s⁻¹)",
+      plant_ficus: "Ficus elastica / Ficus lyrata (200 - 420 µmol m⁻² s⁻¹)",
+      plant_calathea: "Calathea / Maranta (Bright Shade) (60 - 110 µmol m⁻² s⁻¹)",
+      plant_sansevieria: "Snake Plant / ZZ Plant (45 - 100 µmol m⁻² s⁻¹)",
       plant_succulents: "Succulents / Cacti (350 - 650 µmol m⁻² s⁻¹)",
-      plant_herbs: "Culinary Herbs / Indoor Garden (250 - 500 µmol m⁻² s⁻¹)",
+      plant_herbs: "Culinary Herbs / Indoor Garden (260 - 500 µmol m⁻² s⁻¹)",
       plant_custom: "Custom (Manual Target)",
 
       preset_doc35: "💡 35W E27 120° (Model)",
@@ -113,7 +117,11 @@
       floating_hint: "🖱️ Trascina la pianta o il sensore per cambiare altezza z e distanza laterale r",
       theory_title: "Analisi Fotometrica e Radiometrica",
       theory_btn: "📖 Teoria & Modello",
+      share_btn: "🔗 Condividi",
+      share_btn_title: "Copia link con la configurazione attuale",
       particles_btn: "✨ Particelle: ",
+      lbl_custom_min: "Min Ottimale (µmol)",
+      lbl_custom_max: "Max Ottimale (µmol)",
 
       hero_label: "Densità Flusso Fotonico (PPFD)",
 
@@ -126,17 +134,17 @@
       sec_metrics: "Metriche Calcolate in Tempo Reale",
       sec_visual: "Opzioni Grafiche",
 
-      plant_monstera: "Monstera deliciosa / Borsigiana (100 - 250 µmol m⁻² s⁻¹)",
-      plant_pothos: "Pothos / Epipremnum aureum (60 - 160 µmol m⁻² s⁻¹)",
-      plant_philodendron: "Philodendron (Birkin, Micans, etc.) (80 - 180 µmol m⁻² s⁻¹)",
+      plant_monstera: "Monstera deliciosa / Borsigiana (120 - 250 µmol m⁻² s⁻¹)",
+      plant_pothos: "Pothos / Epipremnum aureum (70 - 160 µmol m⁻² s⁻¹)",
+      plant_philodendron: "Philodendron (Birkin, Micans, etc.) (90 - 180 µmol m⁻² s⁻¹)",
       plant_strelitzia: "Strelitzia (Uccello del Paradiso) (250 - 550 µmol m⁻² s⁻¹)",
       plant_anthurium: "Anthurium (andraeanum / clarinervium) (90 - 200 µmol m⁻² s⁻¹)",
       plant_begonia: "Begonia (maculata / rex) (80 - 180 µmol m⁻² s⁻¹)",
-      plant_ficus: "Ficus elastica / Ficus lyrata (200 - 450 µmol m⁻² s⁻¹)",
-      plant_calathea: "Calathea / Maranta (Ombra luminosa) (50 - 110 µmol m⁻² s⁻¹)",
-      plant_sansevieria: "Sansevieria / Zamioculcas (ZZ) (35 - 90 µmol m⁻² s⁻¹)",
+      plant_ficus: "Ficus elastica / Ficus lyrata (200 - 420 µmol m⁻² s⁻¹)",
+      plant_calathea: "Calathea / Maranta (Ombra luminosa) (60 - 110 µmol m⁻² s⁻¹)",
+      plant_sansevieria: "Sansevieria / Zamioculcas (ZZ) (45 - 100 µmol m⁻² s⁻¹)",
       plant_succulents: "Succulente / Piante Grasse / Cacti (350 - 650 µmol m⁻² s⁻¹)",
-      plant_herbs: "Erbe Aromatiche / Orto Indoor (250 - 500 µmol m⁻² s⁻¹)",
+      plant_herbs: "Erbe Aromatiche / Orto Indoor (260 - 500 µmol m⁻² s⁻¹)",
       plant_custom: "Personalizzato (Manuale)",
 
       preset_doc35: "💡 35W E27 120° (Modello)",
@@ -223,6 +231,16 @@
 
     const btnTheory = document.getElementById("btn-open-theory");
     if (btnTheory && t.theory_btn) btnTheory.textContent = t.theory_btn;
+
+    const lblShare = document.getElementById("lbl-share-btn");
+    if (lblShare && t.share_btn) lblShare.textContent = t.share_btn;
+    const btnShare = document.getElementById("btn-share-url");
+    if (btnShare && t.share_btn_title) btnShare.title = t.share_btn_title;
+
+    const lblCMin = document.getElementById("lbl-custom-min");
+    if (lblCMin && t.lbl_custom_min) lblCMin.textContent = t.lbl_custom_min;
+    const lblCMax = document.getElementById("lbl-custom-max");
+    if (lblCMax && t.lbl_custom_max) lblCMax.textContent = t.lbl_custom_max;
 
     const partPfx = document.getElementById("lbl-particles-prefix");
     if (partPfx && t.particles_btn) partPfx.textContent = t.particles_btn;

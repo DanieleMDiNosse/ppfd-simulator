@@ -415,10 +415,128 @@
         width: 100%;
         outline: none;
         cursor: pointer;
+        transition: border-color 0.15s ease;
+      }
+      select.custom-select:hover, select.custom-select:focus {
+        border-color: rgba(34, 197, 94, 0.5);
       }
       select.custom-select option {
         background: #0d121e;
         color: #f1f5f9;
+      }
+
+      /* Plant Botanical Info Card & Auto-Distance Assistant */
+      .plant-info-card {
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 10px;
+        padding: 0.55rem 0.7rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        font-size: 0.72rem;
+      }
+      .plant-info-text {
+        color: #94a3b8;
+        line-height: 1.38;
+        margin: 0;
+      }
+      .plant-info-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding-top: 0.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .dli-pill {
+        font-family: ui-monospace, "SF Mono", monospace;
+        font-size: 0.68rem;
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.15rem 0.45rem;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .btn-auto-z {
+        background: rgba(34, 197, 94, 0.14);
+        border: 1px solid rgba(34, 197, 94, 0.4);
+        color: #86efac;
+        border-radius: 7px;
+        padding: 0.35rem 0.55rem;
+        font-size: 0.71rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        transition: all 0.15s ease;
+      }
+      .btn-auto-z:hover {
+        background: rgba(34, 197, 94, 0.28);
+        color: #fff;
+        box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+      }
+      .custom-ppfd-row {
+        display: none;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem;
+        padding-top: 0.2rem;
+      }
+      .custom-ppfd-row.visible {
+        display: grid;
+      }
+      .num-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+      }
+      .num-input-group label {
+        font-size: 0.64rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .num-input-group input {
+        background: rgba(5, 7, 12, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+        color: #4ade80;
+        font-family: ui-monospace, "SF Mono", monospace;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.3rem 0.45rem;
+        width: 100%;
+        outline: none;
+      }
+      .num-input-group input:focus {
+        border-color: #22c55e;
+      }
+
+      /* Toast Notification */
+      .toast-msg {
+        position: fixed;
+        top: 3.8rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(-12px);
+        background: rgba(16, 185, 129, 0.95);
+        color: #05070c;
+        font-weight: 700;
+        font-size: 0.78rem;
+        padding: 0.45rem 1rem;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        z-index: 120;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease, transform 0.22s ease;
+      }
+      .toast-msg.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
       }
 
       /* Metrics Strip */
@@ -658,7 +776,11 @@
       <button id="pg-standalone-lang" class="nav-btn pg-lang-btn" title="Switch language / Cambia lingua">
         <span class="pg-en">EN</span> / <span class="pg-it">IT</span>
       </button>
+      <button id="btn-share-url" class="nav-btn" style="cursor: pointer;" title="Copia link configurazione / Copy setup link">
+        🔗 <span id="lbl-share-btn">Condividi</span>
+      </button>
     </div>
+    <div id="toast-msg" class="toast-msg" role="status" aria-live="polite">✅ Link copiato negli appunti!</div>
 
     <!-- View Mode Switcher -->
     <div class="view-switcher" id="view-switcher" role="tablist" aria-label="Modalità Vista">
@@ -750,19 +872,42 @@
       <!-- Plant Species Selector -->
       <div class="section-label" id="sec-plant">Specie di Pianta da Interno</div>
       <select class="custom-select" id="select-plant">
-        <option value="monstera" selected>Monstera deliciosa / Borsigiana (100 - 250 µmol m⁻² s⁻¹)</option>
-        <option value="pothos">Pothos / Epipremnum aureum (60 - 160 µmol m⁻² s⁻¹)</option>
-        <option value="philodendron">Philodendron (Birkin, Micans, etc.) (80 - 180 µmol m⁻² s⁻¹)</option>
+        <option value="monstera" selected>Monstera deliciosa / Borsigiana (120 - 250 µmol m⁻² s⁻¹)</option>
+        <option value="pothos">Pothos / Epipremnum aureum (70 - 160 µmol m⁻² s⁻¹)</option>
+        <option value="philodendron">Philodendron (Birkin, Micans, etc.) (90 - 180 µmol m⁻² s⁻¹)</option>
         <option value="strelitzia">Strelitzia (Uccello del Paradiso) (250 - 550 µmol m⁻² s⁻¹)</option>
         <option value="anthurium">Anthurium (andraeanum / clarinervium) (90 - 200 µmol m⁻² s⁻¹)</option>
         <option value="begonia">Begonia (maculata / rex) (80 - 180 µmol m⁻² s⁻¹)</option>
-        <option value="ficus">Ficus elastica / Ficus lyrata (200 - 450 µmol m⁻² s⁻¹)</option>
-        <option value="calathea">Calathea / Maranta (Ombra luminosa) (50 - 110 µmol m⁻² s⁻¹)</option>
-        <option value="sansevieria">Sansevieria / Zamioculcas (ZZ) (35 - 90 µmol m⁻² s⁻¹)</option>
+        <option value="ficus">Ficus elastica / Ficus lyrata (200 - 420 µmol m⁻² s⁻¹)</option>
+        <option value="calathea">Calathea / Maranta (Ombra luminosa) (60 - 110 µmol m⁻² s⁻¹)</option>
+        <option value="sansevieria">Sansevieria / Zamioculcas (ZZ) (45 - 100 µmol m⁻² s⁻¹)</option>
         <option value="succulents">Succulente / Piante Grasse / Cacti (350 - 650 µmol m⁻² s⁻¹)</option>
-        <option value="herbs">Erbe Aromatiche / Orto Indoor (250 - 500 µmol m⁻² s⁻¹)</option>
+        <option value="herbs">Erbe Aromatiche / Orto Indoor (260 - 500 µmol m⁻² s⁻¹)</option>
         <option value="custom">Personalizzato (Manuale)</option>
       </select>
+
+      <div class="plant-info-card" id="plant-info-card">
+        <p class="plant-info-text" id="plant-info-text">
+          Aroide tropicale: ama luce filtrata brillante senza sole diretto cocente.
+        </p>
+        <div class="custom-ppfd-row" id="custom-ppfd-row">
+          <div class="num-input-group">
+            <label for="input-custom-min" id="lbl-custom-min">Min Ottimale (µmol)</label>
+            <input type="number" id="input-custom-min" min="10" max="1200" step="10" value="100" />
+          </div>
+          <div class="num-input-group">
+            <label for="input-custom-max" id="lbl-custom-max">Max Ottimale (µmol)</label>
+            <input type="number" id="input-custom-max" min="20" max="1500" step="10" value="250" />
+          </div>
+        </div>
+        <div class="plant-info-meta">
+          <span class="dli-pill" id="plant-dli-target">☀️ Target DLI: 6 - 12 mol m⁻² d⁻¹</span>
+          <span class="dli-pill" id="plant-z-range">📏 Quota: 21 - 31 cm</span>
+        </div>
+        <button type="button" class="btn-auto-z" id="btn-auto-z" title="Posiziona automaticamente la pianta alla distanza ottimale in asse">
+          🎯 <span id="lbl-auto-z">Posiziona a Distanza Ottimale (z = 26 cm)</span>
+        </button>
+      </div>
 
       <!-- Commercial Lamp Presets -->
       <div class="section-label" id="sec-presets">Preset Lampadine Commerciali</div>
@@ -829,9 +974,12 @@
       <div class="control-box">
         <div class="control-header">
           <span class="control-label" id="lbl-r">Offset Laterale ($r$)</span>
-          <span class="control-val" id="val-r">0 cm</span>
+          <div style="display: flex; align-items: center; gap: 0.35rem;">
+            <button type="button" id="btn-center-r" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #94a3b8; border-radius: 5px; font-size: 0.62rem; padding: 0.1rem 0.35rem; cursor: pointer;" title="Centra sotto la lampada (r = 0)">r=0</button>
+            <span class="control-val" id="val-r">0 cm</span>
+          </div>
         </div>
-        <input type="range" id="slider-r" min="0" max="60" step="1" value="0" />
+        <input type="range" id="slider-r" min="-60" max="60" step="1" value="0" />
       </div>
 
       <div class="control-box">
@@ -1194,7 +1342,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 250,
             maxPPFD: 350,
             dliTarget: "6 - 12 mol m⁻² d⁻¹",
-            info: "Aroide tropicale: ama luce filtrata brillante senza sole diretto cocente."
+            info: "Aroide tropicale: ama luce filtrata brillante senza sole diretto cocente.",
+            infoEn: "Tropical aroid: thrives in bright filtered light; promotes deep leaf fenestrations."
           },
           pothos: {
             name: "Epipremnum aureum (Pothos)",
@@ -1203,7 +1352,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 160,
             maxPPFD: 220,
             dliTarget: "4 - 8 mol m⁻² d⁻¹",
-            info: "Tollera poca luce, ma per screziature dorate intense richiede 100-150 µmol m⁻² s⁻¹."
+            info: "Tollera poca luce, ma per screziature dorate intense richiede 100-150 µmol m⁻² s⁻¹.",
+            infoEn: "Tolerates low light, but requires 100-150 µmol m⁻² s⁻¹ to maintain rich golden variegation."
           },
           philodendron: {
             name: "Philodendron (Birkin, Micans, etc.)",
@@ -1212,7 +1362,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 180,
             maxPPFD: 260,
             dliTarget: "5 - 9 mol m⁻² d⁻¹",
-            info: "Fogliame decorativo sottobosco, eccellente sotto spettri neutri 4500K."
+            info: "Fogliame decorativo sottobosco, eccellente sotto spettri neutri 4500K.",
+            infoEn: "Understory ornamental foliage; responds ideally to neutral 4500K white spectra."
           },
           strelitzia: {
             name: "Strelitzia (Uccello del Paradiso)",
@@ -1221,7 +1372,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 550,
             maxPPFD: 750,
             dliTarget: "12 - 20 mol m⁻² d⁻¹",
-            info: "Ama luce molto intensa e pieno sole: richiede PPFD elevati per foglie erette a spatola ed evitare steli cadenti."
+            info: "Ama luce molto intensa e pieno sole: richiede PPFD elevati per foglie erette a spatola ed evitare steli cadenti.",
+            infoEn: "Sun-loving species: requires high PPFD for sturdy upright paddle leaves and compact petioles."
           },
           anthurium: {
             name: "Anthurium (andraeanum / clarinervium)",
@@ -1230,7 +1382,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 200,
             maxPPFD: 280,
             dliTarget: "5 - 10 mol m⁻² d⁻¹",
-            info: "Aroide tropicale: ama luce filtrata brillante senza sole diretto; ideale per foglie vellutate e brattee fiorite."
+            info: "Aroide tropicale: ama luce filtrata brillante senza sole diretto; ideale per foglie vellutate e brattee fiorite.",
+            infoEn: "Epiphytic aroid: prefers bright indirect light for velvety foliage and continuous spathe blooming."
           },
           begonia: {
             name: "Begonia (maculata / rex)",
@@ -1239,7 +1392,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 180,
             maxPPFD: 250,
             dliTarget: "4 - 8 mol m⁻² d⁻¹",
-            info: "Sottobosco tropicale: richiede luce diffusa e moderata per preservare puntini argentati e colori senza bruciature."
+            info: "Sottobosco tropicale: richiede luce diffusa e moderata per preservare puntini argentati e colori senza bruciature.",
+            infoEn: "Tropical understory: needs moderate diffuse light to preserve silver polka dots without leaf scorch."
           },
           ficus: {
             name: "Ficus elastica / lyrata",
@@ -1248,7 +1402,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 420,
             maxPPFD: 550,
             dliTarget: "10 - 18 mol m⁻² d⁻¹",
-            info: "Albero da interno con alto fabbisogno: se < 150 µmol m⁻² s⁻¹ rischia la perdita fogliare basale."
+            info: "Albero da interno con alto fabbisogno: se < 150 µmol m⁻² s⁻¹ rischia la perdita fogliare basale.",
+            infoEn: "High-demand indoor tree: below 150 µmol m⁻² s⁻¹ it risks lower leaf drop and leggy growth."
           },
           calathea: {
             name: "Calathea / Maranta",
@@ -1257,7 +1412,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 110,
             maxPPFD: 150,
             dliTarget: "3 - 5 mol m⁻² d⁻¹",
-            info: "Foglie sottili ad alto rischio scottatura: mantenere PPFD moderato e diffuso."
+            info: "Foglie sottili ad alto rischio scottatura: mantenere PPFD moderato e diffuso.",
+            infoEn: "Delicate shade foliage prone to curling and bleaching: keep PPFD gentle and diffuse."
           },
           sansevieria: {
             name: "Sansevieria / Zamioculcas",
@@ -1266,7 +1422,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 100,
             maxPPFD: 180,
             dliTarget: "2 - 5 mol m⁻² d⁻¹",
-            info: "Sopravvive con pochissima luce; cresce attivamente tra 60 e 100 µmol m⁻² s⁻¹."
+            info: "Sopravvive con pochissima luce; cresce attivamente tra 60 e 100 µmol m⁻² s⁻¹.",
+            infoEn: "Tolerates deep shade, but grows actively between 60 and 100 µmol m⁻² s⁻¹."
           },
           succulents: {
             name: "Succulente / Piante Grasse / Cacti",
@@ -1275,7 +1432,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 650,
             maxPPFD: 900,
             dliTarget: "14 - 25 mol m⁻² d⁻¹",
-            info: "Origine desertica: richiede altissima intensità luminosa per evitare l'eziolatura."
+            info: "Origine desertica: richiede altissima intensità luminosa per evitare l'eziolatura.",
+            infoEn: "Arid origin: demands very high photon flux density to prevent stretching (etiolation)."
           },
           herbs: {
             name: "Erbe Aromatiche / Orto Indoor",
@@ -1284,7 +1442,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 500,
             maxPPFD: 700,
             dliTarget: "12 - 22 mol m⁻² d⁻¹",
-            info: "Basilico, menta, peperoncini: richiedono 14-16 ore di illuminazione intensa."
+            info: "Basilico, menta, peperoncini: richiedono 14-16 ore di illuminazione intensa.",
+            infoEn: "Culinary herbs & fruiting greens: thrive under 14-16 hours of intense daily light."
           },
           custom: {
             name: "Target Personalizzato",
@@ -1293,7 +1452,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             optMaxPPFD: 250,
             maxPPFD: 400,
             dliTarget: "6 - 12 mol m⁻² d⁻¹",
-            info: "Intervallo standard di riferimento per specie ornamentali."
+            info: "Imposta manualmente l'intervallo PPFD ottimale desiderato per la tua pianta.",
+            infoEn: "Set your custom target optimal PPFD range manually below."
           }
         };
 
@@ -1487,6 +1647,44 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           const plant = plantDB[state.plantId] || plantDB.monstera;
           gaugeTargetRange.textContent = `Target: ${plant.optMinPPFD} - ${plant.optMaxPPFD} µmol m⁻² s⁻¹`;
 
+          // Update Plant Botanical Info Card & Analytical Optimal Distance
+          const plantInfoText = document.getElementById('plant-info-text');
+          const plantDliTarget = document.getElementById('plant-dli-target');
+          const plantZRange = document.getElementById('plant-z-range');
+          const lblAutoZ = document.getElementById('lbl-auto-z');
+          const customPpfdRow = document.getElementById('custom-ppfd-row');
+
+          if (plantInfoText) {
+            plantInfoText.textContent = isIt ? plant.info : (plant.infoEn || plant.info);
+          }
+          if (customPpfdRow) {
+            customPpfdRow.classList.toggle('visible', state.plantId === 'custom');
+          }
+          if (plantDliTarget) {
+            plantDliTarget.textContent = `☀️ DLI Target: ${plant.dliTarget}`;
+          }
+
+          // Analytical optimal on-axis distance: PPFD(z) = (Iv * Kconv) / z^2 => z = sqrt((Iv * Kconv) / PPFD)
+          const fluxFactor = state.candela * state.kConv;
+          const zOptMinCm = Math.max(5, Math.min(120, Math.round(Math.sqrt(fluxFactor / Math.max(plant.optMaxPPFD, 1)) * 100)));
+          const zOptMaxCm = Math.max(5, Math.min(120, Math.round(Math.sqrt(fluxFactor / Math.max(plant.optMinPPFD, 1)) * 100)));
+          const midTargetPPFD = 0.5 * (plant.optMinPPFD + plant.optMaxPPFD);
+          const zSweetSpotCm = Math.max(5, Math.min(120, Math.round(Math.sqrt(fluxFactor / Math.max(midTargetPPFD, 1)) * 100)));
+          state.zSweetSpotCm = zSweetSpotCm;
+          state.zOptMinCm = zOptMinCm;
+          state.zOptMaxCm = zOptMaxCm;
+
+          if (plantZRange) {
+            plantZRange.textContent = isIt
+              ? `📏 Quota Ottimale: ${zOptMinCm} – ${zOptMaxCm} cm`
+              : `📏 Optimal Height: ${zOptMinCm} – ${zOptMaxCm} cm`;
+          }
+          if (lblAutoZ) {
+            lblAutoZ.textContent = isIt
+              ? `Posiziona a Distanza Ottimale (z = ${zSweetSpotCm} cm)`
+              : `Snap to Optimal Distance (z = ${zSweetSpotCm} cm)`;
+          }
+
           let statusText = "";
           let statusColor = "#4ade80";
           let gaugePercent = 0;
@@ -1526,6 +1724,14 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         let width = 0;
         let height = 0;
         let dpr = 1;
+
+        function getStageCenterX() {
+          if (width > 820) {
+            const hudOccupied = 395;
+            return hudOccupied + (width - hudOccupied) * 0.5;
+          }
+          return width * 0.5;
+        }
 
         function resizeCanvas() {
           const rect = stage.getBoundingClientRect();
@@ -1572,9 +1778,9 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
         initParticles();
 
-        // --- Interactive Dragging on Canvas ---
+        // --- Interactive Dragging on Canvas (All 3 Views!) ---
         let isDragging = false;
-        let dragTarget = null; // 'plant' or null
+        let dragTarget = null; // 'cone', 'heatmap', or 'chart'
 
         function getCanvasCoords(evt) {
           const rect = canvas.getBoundingClientRect();
@@ -1586,52 +1792,96 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           };
         }
 
+        function applyInteractivePointer(coords) {
+          if (state.viewMode === 'cone') {
+            const lampX = getStageCenterX();
+            const lampY = 65;
+            const maxZCm = 120;
+            const pixelsPerCm = Math.min((height - 180) / maxZCm, 4.2);
+
+            let newZ = (coords.y - lampY) / pixelsPerCm;
+            let newR = (coords.x - lampX) / pixelsPerCm;
+
+            state.targetZCm = Math.round(Math.max(5, Math.min(120, newZ)));
+            state.targetRCm = Math.round(Math.max(-60, Math.min(60, newR)));
+            sliderZ.value = state.targetZCm;
+            sliderR.value = state.targetRCm;
+            recomputePhysics();
+          } else if (state.viewMode === 'heatmap') {
+            const centerX = getStageCenterX();
+            const centerY = height * 0.5;
+            const maxRadiusCm = 60;
+            const availW = width > 820 ? width - 410 : width;
+            const maxRadiusPx = Math.min(availW * 0.42, height * 0.36, 260);
+            const pxPerCm = maxRadiusPx / maxRadiusCm;
+
+            const dx = coords.x - centerX;
+            const dy = coords.y - centerY;
+            const radialDistCm = Math.hypot(dx, dy) / pxPerCm;
+            const sign = dx < 0 ? -1 : 1;
+            state.targetRCm = Math.round(Math.max(-60, Math.min(60, sign * radialDistCm)));
+            sliderR.value = state.targetRCm;
+            recomputePhysics();
+          } else if (state.viewMode === 'chart') {
+            const plotX = width > 820 ? 435 : 50;
+            const plotW = width > 820 ? Math.min(width - plotX - 40, 720) : width - 85;
+            const maxDistCm = 120;
+            const relX = (coords.x - plotX) / Math.max(plotW, 1);
+            const newZ = Math.round(Math.max(5, Math.min(120, relX * maxDistCm)));
+            state.targetZCm = newZ;
+            sliderZ.value = state.targetZCm;
+            recomputePhysics();
+          }
+        }
+
         function handlePointerDown(evt) {
-          if (state.viewMode !== 'cone') return;
           const coords = getCanvasCoords(evt);
+          // Avoid capturing clicks intended for HUD on desktop
+          if (width > 820 && coords.x < 390) return;
 
-          // Emitter position
-          const lampX = width > 820 ? width * 0.58 : width * 0.5;
-          const lampY = 65;
-          const maxZCm = 120;
-          const pixelsPerCm = Math.min((height - 180) / maxZCm, 4.2);
-
-          const currentPlantX = lampX + (state.targetRCm * pixelsPerCm);
-          const currentPlantY = lampY + (state.targetZCm * pixelsPerCm);
-
-          // Hit test on plant / sensor (radius ~45px)
-          const dist = Math.hypot(coords.x - currentPlantX, coords.y - currentPlantY);
-          if (dist < 55) {
-            isDragging = true;
-            dragTarget = 'plant';
-            evt.preventDefault();
+          if (state.viewMode === 'cone') {
+            const lampX = getStageCenterX();
+            const lampY = 65;
+            const maxZCm = 120;
+            const pixelsPerCm = Math.min((height - 180) / maxZCm, 4.2);
+            const currentPlantX = lampX + (state.targetRCm * pixelsPerCm);
+            const currentPlantY = lampY + (state.targetZCm * pixelsPerCm);
+            const dist = Math.hypot(coords.x - currentPlantX, coords.y - currentPlantY);
+            if (dist < 65 || (coords.y > lampY + 15 && coords.y < lampY + maxZCm * pixelsPerCm + 50)) {
+              isDragging = true;
+              dragTarget = 'cone';
+              applyInteractivePointer(coords);
+              evt.preventDefault();
+            }
+          } else if (state.viewMode === 'heatmap') {
+            const centerX = getStageCenterX();
+            const centerY = height * 0.5;
+            const availW = width > 820 ? width - 410 : width;
+            const maxRadiusPx = Math.min(availW * 0.42, height * 0.36, 260);
+            if (Math.hypot(coords.x - centerX, coords.y - centerY) <= maxRadiusPx + 25) {
+              isDragging = true;
+              dragTarget = 'heatmap';
+              applyInteractivePointer(coords);
+              evt.preventDefault();
+            }
+          } else if (state.viewMode === 'chart') {
+            const plotX = width > 820 ? 435 : 50;
+            const plotY = 90;
+            const plotW = width > 820 ? Math.min(width - plotX - 40, 720) : width - 85;
+            const plotH = height - 180;
+            if (coords.x >= plotX - 15 && coords.x <= plotX + plotW + 15 && coords.y >= plotY - 15 && coords.y <= plotY + plotH + 25) {
+              isDragging = true;
+              dragTarget = 'chart';
+              applyInteractivePointer(coords);
+              evt.preventDefault();
+            }
           }
         }
 
         function handlePointerMove(evt) {
-          if (!isDragging || state.viewMode !== 'cone') return;
+          if (!isDragging) return;
           const coords = getCanvasCoords(evt);
-          const lampX = width > 820 ? width * 0.58 : width * 0.5;
-          const lampY = 65;
-          const maxZCm = 120;
-          const pixelsPerCm = Math.min((height - 180) / maxZCm, 4.2);
-
-          const deltaYPx = coords.y - lampY;
-          const deltaXPx = coords.x - lampX;
-
-          let newZ = deltaYPx / pixelsPerCm;
-          let newR = deltaXPx / pixelsPerCm;
-
-          newZ = Math.max(5, Math.min(120, newZ));
-          newR = Math.max(-60, Math.min(60, newR));
-
-          state.targetZCm = Math.round(newZ);
-          state.targetRCm = Math.round(newR);
-
-          sliderZ.value = state.targetZCm;
-          sliderR.value = Math.abs(state.targetRCm);
-
-          recomputePhysics();
+          applyInteractivePointer(coords);
         }
 
         function handlePointerUp() {
@@ -1651,11 +1901,12 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
         // View 1: Studio 2D Cone & Plant
         function renderConeView() {
-          const lampX = width > 820 ? width * 0.58 : width * 0.5;
+          const lampX = getStageCenterX();
           const lampY = 65;
           const maxZCm = 120;
           const pixelsPerCm = Math.min((height - 180) / maxZCm, 4.2);
-          const shelfLengthPx = Math.min(width * 0.85, 680);
+          const availW = width > 820 ? width - 420 : width * 0.85;
+          const shelfLengthPx = Math.min(availW * 0.9, 640);
 
           const thetaRad = (state.beamAngleDeg * Math.PI) / 180.0;
           const halfBeamRad = thetaRad / 2.0;
@@ -2196,10 +2447,11 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         // View 2: Top-down Heatmap View (Mensola)
         function renderHeatmapView() {
           const isIt = window.getPlaygroundLang ? window.getPlaygroundLang() === 'it' : document.documentElement.lang === 'it';
-          const centerX = width > 820 ? width * 0.58 : width * 0.5;
+          const centerX = getStageCenterX();
           const centerY = height * 0.5;
           const maxRadiusCm = 60; // 120cm diameter shelf
-          const maxRadiusPx = Math.min(width * 0.35, height * 0.38, 260);
+          const availW = width > 820 ? width - 410 : width;
+          const maxRadiusPx = Math.min(availW * 0.42, height * 0.36, 260);
           const pxPerCm = maxRadiusPx / maxRadiusCm;
 
           ctx.save();
@@ -2213,7 +2465,15 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.fillText(isIt ? `Mappa Radiale PPFD alla Quota z = ${state.targetZCm.toFixed(0)} cm` : `Radial PPFD Heatmap at Height z = ${state.targetZCm.toFixed(0)} cm`, centerX, centerY - maxRadiusPx - 30);
           ctx.fillStyle = "#94a3b8";
           ctx.font = "11px system-ui";
-          ctx.fillText(isIt ? "Distribuzione del flusso fotonico fotosintetico sul piano orizzontale (120 × 120 cm)" : "Photosynthetic photon flux distribution on horizontal plane (120 × 120 cm)", centerX, centerY - maxRadiusPx - 14);
+          const spotRadiusCm = state.targetZCm * Math.tan(((state.beamAngleDeg * Math.PI) / 180.0) / 2.0);
+          const spotAreaM2 = Math.PI * Math.pow(spotRadiusCm / 100.0, 2);
+          ctx.fillText(
+            isIt
+              ? `Mensola 120×120 cm | Diametro Cono FWHM a z=${state.targetZCm.toFixed(0)}cm: Ø ${(spotRadiusCm * 2).toFixed(0)} cm (${spotAreaM2.toFixed(2)} m²)`
+              : `120×120 cm Shelf | FWHM Cone Footprint at z=${state.targetZCm.toFixed(0)}cm: Ø ${(spotRadiusCm * 2).toFixed(0)} cm (${spotAreaM2.toFixed(2)} m²)`,
+            centerX,
+            centerY - maxRadiusPx - 14
+          );
 
           // Draw Concentric rings with PPFD colormap
           const rings = 45;
@@ -2274,7 +2534,26 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
             ctx.fillStyle = "rgba(148, 163, 184, 0.7)";
             ctx.font = "9px monospace";
+            ctx.textAlign = "left";
             ctx.fillText(`r=${r}cm`, centerX + rPx + 4, centerY + 3);
+          }
+
+          // FWHM Beam Footprint Circle (if within shelf radius)
+          if (spotRadiusCm <= maxRadiusCm) {
+            const spotPx = spotRadiusCm * pxPerCm;
+            ctx.save();
+            ctx.strokeStyle = "rgba(74, 222, 128, 0.85)";
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, spotPx, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#86efac";
+            ctx.font = "bold 9px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(`Cono FWHM (r=${spotRadiusCm.toFixed(0)}cm)`, centerX, centerY - spotPx - 5);
+            ctx.restore();
           }
 
           // Crosshair Axes
@@ -2286,8 +2565,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.lineTo(centerX, centerY + maxRadiusPx + 10);
           ctx.stroke();
 
-          // Current Plant Sensor Position
-          const targetRPx = Math.abs(state.targetRCm) * pxPerCm;
+          // Current Plant Sensor Position (signed X offset)
+          const targetRPx = state.targetRCm * pxPerCm;
           ctx.fillStyle = "#38bdf8";
           ctx.beginPath();
           ctx.arc(centerX + targetRPx, centerY, 8, 0, Math.PI * 2);
@@ -2299,7 +2578,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           // Label at plant marker
           ctx.fillStyle = "#f8fafc";
           ctx.font = "bold 11px system-ui";
-          ctx.fillText(isIt ? `🌿 Sensore: ${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹` : `🌿 Sensor: ${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹`, centerX + targetRPx, centerY - 14);
+          ctx.textAlign = "center";
+          ctx.fillText(isIt ? `🌿 Sensore (r=${state.targetRCm}cm): ${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹` : `🌿 Sensor (r=${state.targetRCm}cm): ${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹`, centerX + targetRPx, centerY - 14);
 
           // Center Bulb Footprint
           ctx.fillStyle = "#ffffff";
@@ -2310,15 +2590,36 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.font = "bold 10px monospace";
           ctx.fillText(isIt ? "Centro (r=0)" : "Center (r=0)", centerX, centerY + 18);
 
+          // Color Scale Legend at Bottom of Heatmap
+          const legendItems = [
+            { color: "#1e3a8a", lbl: "< 50" },
+            { color: "#38bdf8", lbl: "50–100" },
+            { color: "#22c55e", lbl: "100–250" },
+            { color: "#eab308", lbl: "250–450" },
+            { color: "#ef4444", lbl: "> 450 µmol" }
+          ];
+          const legY = centerY + maxRadiusPx + 26;
+          const itemW = 68;
+          const startX = centerX - (legendItems.length * itemW) * 0.5;
+          ctx.font = "10px monospace";
+          ctx.textAlign = "left";
+          legendItems.forEach((it, idx) => {
+            const lx = startX + idx * itemW;
+            ctx.fillStyle = it.color;
+            ctx.fillRect(lx, legY - 8, 10, 10);
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillText(it.lbl, lx + 14, legY);
+          });
+
           ctx.restore();
         }
 
         // View 3: Analytical Curve PPFD(d) View
         function renderChartView() {
           const isIt = window.getPlaygroundLang ? window.getPlaygroundLang() === 'it' : document.documentElement.lang === 'it';
-          const plotX = width > 820 ? width * 0.48 : 40;
+          const plotX = width > 820 ? 435 : 50;
           const plotY = 90;
-          const plotW = width > 820 ? width * 0.48 : width - 80;
+          const plotW = width > 820 ? Math.min(width - plotX - 40, 720) : width - 85;
           const plotH = height - 180;
 
           ctx.save();
@@ -2582,6 +2883,44 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           recomputePhysics();
         });
 
+        if (btnCenterR) {
+          btnCenterR.addEventListener('click', () => {
+            state.targetRCm = 0;
+            sliderR.value = 0;
+            recomputePhysics();
+          });
+        }
+
+        if (btnAutoZ) {
+          btnAutoZ.addEventListener('click', () => {
+            if (state.zSweetSpotCm) {
+              state.targetZCm = state.zSweetSpotCm;
+              state.targetRCm = 0;
+              sliderZ.value = state.targetZCm;
+              sliderR.value = 0;
+              recomputePhysics();
+            }
+          });
+        }
+
+        function updateCustomPlantTargets() {
+          if (!inputCustomMin || !inputCustomMax) return;
+          let minVal = Math.max(10, parseFloat(inputCustomMin.value) || 100);
+          let maxVal = Math.max(minVal + 20, parseFloat(inputCustomMax.value) || 350);
+          plantDB.custom.optMinPPFD = minVal;
+          plantDB.custom.optMaxPPFD = maxVal;
+          plantDB.custom.minPPFD = Math.max(10, Math.round(minVal * 0.65));
+          plantDB.custom.maxPPFD = Math.round(maxVal * 1.45);
+          const avgPPFD = 0.5 * (minVal + maxVal);
+          const dliMin = (minVal * 12 * 3600 / 1e6).toFixed(1);
+          const dliMax = (maxVal * 14 * 3600 / 1e6).toFixed(1);
+          plantDB.custom.dliTarget = `${dliMin} - ${dliMax} mol m⁻² d⁻¹`;
+          recomputePhysics();
+        }
+
+        if (inputCustomMin) inputCustomMin.addEventListener('input', updateCustomPlantTargets);
+        if (inputCustomMax) inputCustomMax.addEventListener('input', updateCustomPlantTargets);
+
         sliderKconv.addEventListener('input', (e) => {
           setActivePresetLamp(null);
           state.kConv = parseFloat(e.target.value);
@@ -2779,8 +3118,156 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         sheetHandle.addEventListener('click', closeSheet);
         btnSheetClose.addEventListener('click', closeSheet);
 
+        // --- URL State Sharing & Permalink ---
+        let toastTimer = null;
+        function showToast(msg) {
+          if (!toastMsg) return;
+          toastMsg.textContent = msg;
+          toastMsg.classList.add('show');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastMsg.classList.remove('show');
+          }, 2400);
+        }
+
+        if (btnShareUrl) {
+          btnShareUrl.addEventListener('click', () => {
+            const params = new URLSearchParams(window.location.search);
+            params.set('w', state.powerW);
+            params.set('eff', state.efficacyLmW);
+            params.set('beam', state.beamAngleDeg);
+            params.set('opt', Math.round(state.optConfinement * 100));
+            params.set('z', state.targetZCm);
+            params.set('r', state.targetRCm);
+            params.set('k', state.kConv);
+            params.set('h', state.photoperiodH);
+            params.set('plant', state.plantId);
+            params.set('plane', state.planeMode);
+            params.set('view', state.viewMode);
+            if (state.plantId === 'custom') {
+              params.set('cmin', plantDB.custom.optMinPPFD);
+              params.set('cmax', plantDB.custom.optMaxPPFD);
+            }
+            const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+            window.history.replaceState({}, '', shareUrl);
+            const isIt = typeof window.getPlaygroundLang === 'function' ? window.getPlaygroundLang() === 'it' : true;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast(isIt ? "✅ Link configurazione copiato!" : "✅ Setup link copied to clipboard!");
+              }).catch(() => {
+                showToast(isIt ? "🔗 URL aggiornato nella barra indirizzi" : "🔗 URL updated in address bar");
+              });
+            } else {
+              showToast(isIt ? "🔗 URL aggiornato nella barra indirizzi" : "🔗 URL updated in address bar");
+            }
+          });
+        }
+
+        function loadStateFromUrl() {
+          const params = new URLSearchParams(window.location.search);
+          if (!params.has('w') && !params.has('plant') && !params.has('z')) return;
+
+          setActivePresetLamp(null);
+          if (params.has('w')) {
+            state.powerW = Math.max(1, Math.min(200, parseFloat(params.get('w')) || 35));
+            sliderPower.value = state.powerW;
+          }
+          if (params.has('eff')) {
+            state.efficacyLmW = Math.max(40, Math.min(220, parseFloat(params.get('eff')) || 100));
+            sliderEfficacy.value = state.efficacyLmW;
+          }
+          if (params.has('beam')) {
+            state.beamAngleDeg = Math.max(15, Math.min(160, parseFloat(params.get('beam')) || 120));
+            sliderBeam.value = state.beamAngleDeg;
+          }
+          if (params.has('opt')) {
+            const optPct = Math.max(25, Math.min(100, parseFloat(params.get('opt')) || 100));
+            state.optConfinement = optPct / 100.0;
+            sliderOptEff.value = optPct;
+          }
+          if (params.has('z')) {
+            state.targetZCm = Math.max(8, Math.min(120, parseFloat(params.get('z')) || 30));
+            sliderZ.value = state.targetZCm;
+          }
+          if (params.has('r')) {
+            state.targetRCm = Math.max(-60, Math.min(60, parseFloat(params.get('r')) || 0));
+            sliderR.value = state.targetRCm;
+          }
+          if (params.has('k')) {
+            state.kConv = Math.max(0.011, Math.min(0.023, parseFloat(params.get('k')) || 0.015));
+            sliderKconv.value = state.kConv;
+          }
+          if (params.has('h')) {
+            state.photoperiodH = Math.max(1, Math.min(24, parseFloat(params.get('h')) || 12));
+            sliderHours.value = state.photoperiodH;
+          }
+          if (params.has('plant') && plantDB[params.get('plant')]) {
+            state.plantId = params.get('plant');
+            selectPlant.value = state.plantId;
+          }
+          if (params.has('cmin') && inputCustomMin) {
+            inputCustomMin.value = parseFloat(params.get('cmin')) || 150;
+          }
+          if (params.has('cmax') && inputCustomMax) {
+            inputCustomMax.value = parseFloat(params.get('cmax')) || 350;
+          }
+          if (state.plantId === 'custom') {
+            updateCustomPlantTargets();
+          }
+          if (params.get('plane') === 'normal') {
+            state.planeMode = 'normal';
+            btnPlaneNormal.classList.add('active');
+            btnPlaneHoriz.classList.remove('active');
+          }
+          const viewParam = params.get('view');
+          if (viewParam === 'cone' || viewParam === 'heatmap' || viewParam === 'chart') {
+            setViewMode(viewParam);
+          }
+        }
+
+        // --- Keyboard Shortcuts (Escape & Arrow Nudging) ---
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            theoryModal.classList.remove('open');
+            closeSheet();
+            return;
+          }
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+          const step = e.shiftKey ? 5 : 1;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            state.targetZCm = Math.min(120, Math.round(state.targetZCm + step));
+            sliderZ.value = state.targetZCm;
+            recomputePhysics();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            state.targetZCm = Math.max(8, Math.round(state.targetZCm - step));
+            sliderZ.value = state.targetZCm;
+            recomputePhysics();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            state.targetRCm = Math.min(60, Math.round(state.targetRCm + step));
+            sliderR.value = state.targetRCm;
+            recomputePhysics();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            state.targetRCm = Math.max(-60, Math.round(state.targetRCm - step));
+            sliderR.value = state.targetRCm;
+            recomputePhysics();
+          } else if (e.key === '1') {
+            setViewMode('cone');
+          } else if (e.key === '2') {
+            setViewMode('heatmap');
+          } else if (e.key === '3') {
+            setViewMode('chart');
+          }
+        });
+
         // --- Initialization ---
         window.recomputePhysics = recomputePhysics;
+        loadStateFromUrl();
         resizeCanvas();
         recomputePhysics();
         animate();
