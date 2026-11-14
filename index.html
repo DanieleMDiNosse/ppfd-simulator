@@ -777,7 +777,7 @@
         <span class="pg-en">EN</span> / <span class="pg-it">IT</span>
       </button>
       <button id="btn-share-url" class="nav-btn" style="cursor: pointer;" title="Copia link configurazione / Copy setup link">
-        🔗 <span id="lbl-share-btn">Condividi</span>
+        <span id="lbl-share-btn">🔗 Condividi</span>
       </button>
     </div>
     <div id="toast-msg" class="toast-msg" role="status" aria-live="polite">✅ Link copiato negli appunti!</div>
@@ -1536,6 +1536,14 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         const sheetBackdrop = document.getElementById('sheet-backdrop');
         const sheetHandle = document.getElementById('sheet-handle');
         const btnSheetClose = document.getElementById('btn-sheet-close');
+
+        // UX Helper Elements (Auto-Z, Center-R, Custom Plant Inputs, Share & Toast)
+        const btnCenterR = document.getElementById('btn-center-r');
+        const btnAutoZ = document.getElementById('btn-auto-z');
+        const inputCustomMin = document.getElementById('input-custom-min');
+        const inputCustomMax = document.getElementById('input-custom-max');
+        const btnShareUrl = document.getElementById('btn-share-url');
+        const toastMsg = document.getElementById('toast-msg');
 
         // --- Core Physics Computation ---
         function recomputePhysics() {
@@ -3148,8 +3156,13 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
               params.set('cmin', plantDB.custom.optMinPPFD);
               params.set('cmax', plantDB.custom.optMaxPPFD);
             }
-            const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-            window.history.replaceState({}, '', shareUrl);
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            const shareUrl = `${baseUrl}?${params.toString()}`;
+            try {
+              window.history.replaceState({}, '', `?${params.toString()}`);
+            } catch (e) {
+              // Ignore on file:// if browser restricts replaceState
+            }
             const isIt = typeof window.getPlaygroundLang === 'function' ? window.getPlaygroundLang() === 'it' : true;
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(shareUrl).then(() => {
