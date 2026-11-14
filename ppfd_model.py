@@ -19,58 +19,58 @@ from typing import Dict, Any, Optional
 PLANT_PROFILES = {
     "monstera": {
         "name": "Monstera deliciosa / Borsigiana",
-        "min": 50, "opt_min": 100, "opt_max": 250, "max": 400,
-        "dli_opt": "12 - 16"
+        "min": 80, "opt_min": 120, "opt_max": 250, "max": 350,
+        "dli_opt": "6 - 12"
     },
     "pothos": {
         "name": "Pothos / Epipremnum aureum",
-        "min": 35, "opt_min": 60, "opt_max": 160, "max": 300,
-        "dli_opt": "6 - 12"
+        "min": 40, "opt_min": 70, "opt_max": 160, "max": 220,
+        "dli_opt": "4 - 8"
     },
     "philodendron": {
         "name": "Philodendron (Birkin, Micans, etc.)",
-        "min": 40, "opt_min": 80, "opt_max": 180, "max": 320,
-        "dli_opt": "8 - 14"
+        "min": 60, "opt_min": 90, "opt_max": 180, "max": 260,
+        "dli_opt": "5 - 9"
     },
     "strelitzia": {
         "name": "Strelitzia (Bird of Paradise)",
-        "min": 150, "opt_min": 250, "opt_max": 550, "max": 800,
-        "dli_opt": "16 - 28"
+        "min": 150, "opt_min": 250, "opt_max": 550, "max": 750,
+        "dli_opt": "12 - 20"
     },
     "anthurium": {
         "name": "Anthurium (andraeanum / clarinervium)",
-        "min": 45, "opt_min": 90, "opt_max": 200, "max": 320,
-        "dli_opt": "8 - 15"
+        "min": 60, "opt_min": 90, "opt_max": 200, "max": 280,
+        "dli_opt": "5 - 10"
     },
     "begonia": {
         "name": "Begonia (maculata / rex)",
-        "min": 40, "opt_min": 80, "opt_max": 180, "max": 280,
-        "dli_opt": "7 - 12"
+        "min": 50, "opt_min": 80, "opt_max": 180, "max": 250,
+        "dli_opt": "4 - 8"
     },
     "ficus": {
         "name": "Ficus elastica / Ficus lyrata",
-        "min": 100, "opt_min": 200, "opt_max": 450, "max": 650,
-        "dli_opt": "14 - 22"
+        "min": 140, "opt_min": 200, "opt_max": 420, "max": 550,
+        "dli_opt": "10 - 18"
     },
     "calathea": {
         "name": "Calathea / Maranta (Bright Shade)",
-        "min": 25, "opt_min": 50, "opt_max": 110, "max": 200,
-        "dli_opt": "5 - 8"
+        "min": 35, "opt_min": 60, "opt_max": 110, "max": 150,
+        "dli_opt": "3 - 5"
     },
     "sansevieria": {
         "name": "Sansevieria / Snake Plant / ZZ Plant",
-        "min": 20, "opt_min": 35, "opt_max": 90, "max": 300,
-        "dli_opt": "4 - 8"
+        "min": 25, "opt_min": 45, "opt_max": 100, "max": 180,
+        "dli_opt": "2 - 5"
     },
     "succulents": {
         "name": "Succulents / Cacti",
-        "min": 200, "opt_min": 350, "opt_max": 650, "max": 1000,
-        "dli_opt": "18 - 30"
+        "min": 250, "opt_min": 350, "opt_max": 650, "max": 900,
+        "dli_opt": "14 - 25"
     },
     "herbs": {
         "name": "Culinary Herbs / Indoor Garden",
-        "min": 150, "opt_min": 250, "opt_max": 500, "max": 750,
-        "dli_opt": "15 - 24"
+        "min": 180, "opt_min": 260, "opt_max": 500, "max": 700,
+        "dli_opt": "12 - 22"
     }
 }
 
@@ -89,10 +89,10 @@ LAMP_PRESETS = {
     "sansi36": {
         "name": "Sansi 36W Grow Bulb (60° TIR Lenses)",
         "power_w": 36.0,
-        "efficacy_lm_w": 100.0,
+        "efficacy_lm_w": 75.0,
         "beam_angle_deg": 60.0,
         "optical_eff": 0.41,
-        "k_conv": 0.0150
+        "k_conv": 0.0190
     },
     "bulb15": {
         "name": "Home LED 15W (120° Diffuse)",
@@ -100,7 +100,7 @@ LAMP_PRESETS = {
         "efficacy_lm_w": 95.0,
         "beam_angle_deg": 120.0,
         "optical_eff": 1.0,
-        "k_conv": 0.0145
+        "k_conv": 0.0150
     },
     "spot8": {
         "name": "GU10 Spot 8W (38° Parabolic Reflector)",
@@ -108,23 +108,23 @@ LAMP_PRESETS = {
         "efficacy_lm_w": 90.0,
         "beam_angle_deg": 38.0,
         "optical_eff": 0.65,
-        "k_conv": 0.0145
+        "k_conv": 0.0150
     },
     "board65": {
         "name": "Quantum Board 65W (Samsung LM301H)",
         "power_w": 65.0,
-        "efficacy_lm_w": 180.0,
+        "efficacy_lm_w": 195.0,
         "beam_angle_deg": 120.0,
-        "optical_eff": 1.0,
-        "k_conv": 0.0185
+        "optical_eff": 0.95,
+        "k_conv": 0.0190
     },
     "strip20": {
         "name": "LED Grow Strip 20W (120°)",
         "power_w": 20.0,
-        "efficacy_lm_w": 110.0,
+        "efficacy_lm_w": 100.0,
         "beam_angle_deg": 120.0,
-        "optical_eff": 1.0,
-        "k_conv": 0.0170
+        "optical_eff": 0.90,
+        "k_conv": 0.0160
     }
 }
 
@@ -140,7 +140,7 @@ def calculate_photometrics(
     optical_eff: float = 1.0,
     k_conv: float = 0.0150,
     photoperiod_hours: float = 12.0,
-    kwh_cost_eur: float = 0.25,
+    kwh_cost_eur: float = 0.28,
     target_plane: str = "horizontal"  # "horizontal" or "normal"
 ) -> Dict[str, Any]:
     """
@@ -167,10 +167,16 @@ def calculate_photometrics(
     # Check if target is inside the emission cone
     half_beam_deg = beam_angle_deg / 2.0
     inside_cone = alpha_deg <= half_beam_deg
+    beam_factor = 1.0
+    if alpha_deg > half_beam_deg:
+        delta_deg = alpha_deg - half_beam_deg
+        # Smooth quadratic drop over 10 degrees outside the beam angle
+        beam_factor = max(0.0, 1.0 - delta_deg / 10.0) ** 2.0
 
     # 5. Illuminance (Lux)
-    # Inverse square law with Lambertian projection
-    direct_lux = i_v / (d * d)
+    # Inverse square law with planar projection
+    effective_intensity = i_v * beam_factor
+    direct_lux = effective_intensity / (d * d)
     if target_plane == "horizontal":
         lux = direct_lux * cos_alpha
     else:
@@ -184,7 +190,7 @@ def calculate_photometrics(
     dli = ppfd * photoperiod_hours * 3600.0 * 1e-6
 
     # 8. Electricity consumption and monthly cost
-    kwh_per_month = power_w * photoperiod_hours * 30.42 / 1000.0
+    kwh_per_month = power_w * photoperiod_hours * 30.5 / 1000.0
     cost_per_month = kwh_per_month * kwh_cost_eur
 
     # 9. Lighted spot footprint at distance z
@@ -249,7 +255,7 @@ def main():
     parser.add_argument("--opt-eff", type=float, help="Optical confinement efficiency (0.1 to 1.0, default: 1.0)")
     parser.add_argument("--kconv", type=float, help="Conversion factor Lux to PPFD (default: 0.0150)")
     parser.add_argument("--hours", type=float, default=12.0, help="Photoperiod hours/day (default: 12h)")
-    parser.add_argument("--kwh-price", type=float, default=0.25, help="Electricity price in €/kWh (default: 0.25)")
+    parser.add_argument("--kwh-price", type=float, default=0.28, help="Electricity price in €/kWh (default: 0.28)")
     parser.add_argument("--plane", choices=["horizontal", "normal"], default="horizontal", help="Target surface orientation")
 
     args = parser.parse_args()

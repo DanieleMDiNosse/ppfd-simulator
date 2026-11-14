@@ -891,7 +891,7 @@
         <div class="metric-card">
           <span class="metric-lbl" id="lbl-metric-candela">🔦 Intensità Asse</span>
           <span class="metric-num" id="metric-candela">1,114 cd</span>
-          <span class="metric-sub">$I_v = \Phi_v / \Omega$</span>
+          <span class="metric-sub">$I_v = (\Phi_v \cdot \eta_{\text{ott}}) / \Omega$</span>
         </div>
         <div class="metric-card">
           <span class="metric-lbl" id="lbl-metric-omega">📐 Angolo Solido</span>
@@ -973,10 +973,13 @@
           </p>
           <p>$$E_v(d) = \frac{I_v}{d^2}$$</p>
           <p>
-            Per una foglia orizzontale posta ad altezza $z$ e con spostamento laterale $r$ ($d = \sqrt{z^2+r^2}$ e angolo $\alpha = \arctan(r/z)$),
-            si applica la legge del coseno di Lambert:
+            Per una foglia o sensore orizzontale posto ad altezza $z$ e con spostamento laterale $r$ ($d = \sqrt{z^2+r^2}$ e angolo di incidenza $\alpha = \arctan(r/z)$),
+            la superficie ricevente intercetta il flusso con il fattore di proiezione $\cos\alpha$ (legge di Lambert del ricevitore):
           </p>
           <p>$$E_{v,\text{orizz}}(z, r) = \frac{I_v \cdot \cos\alpha}{d^2} = \frac{I_v \cdot z}{(z^2 + r^2)^{3/2}}$$</p>
+          <p>
+            <em>Nota teorica:</em> Nel presente modello analitico conico, $I_v$ rappresenta l'intensità di fascio nel cono utile (con cutoff continuo al bordo FWHM). Per una sorgente diffusa lambertiana pura (120°) senza ottiche secondarie, l'emettitore stesso presenta un ulteriore fattore $\cos\alpha$ ($I(\alpha) = I_0 \cos\alpha$), determinando la nota legge del quarto coseno $E \propto \cos^4\alpha / z^2$. In asse ($r = 0, \alpha = 0$), i due modelli convergono all'identico valore esatto.
+          </p>
 
           <h3>3. Trasduzione Spettrale (Da Lux a PPFD e DLI)</h3>
           <p>
@@ -1085,10 +1088,13 @@ print(f"PPFD a 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></p
           </p>
           <p>$$E_v(d) = \frac{I_v}{d^2}$$</p>
           <p>
-            For a horizontal leaf at vertical height $z$ with lateral offset $r$ ($d = \sqrt{z^2+r^2}$ and angle $\alpha = \arctan(r/z)$),
-            Lambert's cosine law yields:
+            For a horizontal leaf or sensor at vertical distance $z$ with lateral offset $r$ ($d = \sqrt{z^2+r^2}$ and incidence angle $\alpha = \arctan(r/z)$),
+            the receiving surface intercepts light with the geometric projection factor $\cos\alpha$ (receiver Lambert's cosine law):
           </p>
           <p>$$E_{v,\text{horiz}}(z, r) = \frac{I_v \cdot \cos\alpha}{d^2} = \frac{I_v \cdot z}{(z^2 + r^2)^{3/2}}$$</p>
+          <p>
+            <em>Theoretical note:</em> In this conical analytical model, $I_v$ represents the effective beam intensity within the useful cone (with continuous cutoff at the FWHM edge). For an uncollimated pure planar Lambertian emitter (120°), the source itself radiates with $I(\alpha) = I_0 \cos\alpha$, yielding the classical horizontal fourth-power cosine decay $E \propto \cos^4\alpha / z^2$. On-axis ($r = 0, \alpha = 0$), both formulations converge to the identical exact value.
+          </p>
 
           <h3>3. Spectral Transduction (From Lux to PPFD and DLI)</h3>
           <p>
@@ -1585,7 +1591,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           const coords = getCanvasCoords(evt);
 
           // Emitter position
-          const lampX = width * 0.58;
+          const lampX = width > 820 ? width * 0.58 : width * 0.5;
           const lampY = 65;
           const maxZCm = 120;
           const pixelsPerCm = Math.min((height - 180) / maxZCm, 4.2);
@@ -1605,7 +1611,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         function handlePointerMove(evt) {
           if (!isDragging || state.viewMode !== 'cone') return;
           const coords = getCanvasCoords(evt);
-          const lampX = width * 0.58;
+          const lampX = width > 820 ? width * 0.58 : width * 0.5;
           const lampY = 65;
           const maxZCm = 120;
           const pixelsPerCm = Math.min((height - 180) / maxZCm, 4.2);
@@ -2326,7 +2332,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.fillText(isIt ? "Decadimento del Flusso Fotonico Fotosintetico (PPFD) vs Distanza" : "Photosynthetic Photon Flux Density (PPFD) vs Distance", plotX, plotY - 35);
           ctx.fillStyle = "#94a3b8";
           ctx.font = "11px system-ui";
-          ctx.fillText(isIt ? `Modello analitico first-principles (${state.powerW}W, ${state.efficacyLmW} lm/W, beam=${state.beamAngleDeg}°)` : `First-principles analytical model (${state.powerW}W, ${state.efficacyLmW} lm/W, beam=${state.beamAngleDeg}°)`, plotX, plotY - 18);
+          ctx.fillText(isIt ? `Modello analitico first-principles (${state.powerW}W, ${state.efficacyLmW} lm/W, beam=${state.beamAngleDeg}°) — Curva in asse r = 0` : `First-principles analytical model (${state.powerW}W, ${state.efficacyLmW} lm/W, beam=${state.beamAngleDeg}°) — On-axis curve r = 0`, plotX, plotY - 18);
 
           // Plot Background Box
           ctx.fillStyle = "rgba(10, 15, 26, 0.7)";
@@ -2450,6 +2456,52 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           const currX = plotX + (state.targetZCm / maxDistCm) * plotW;
           const currY = plotY + plotH - Math.min(plotH, (state.ppfd / maxPPFDScale) * plotH);
 
+          // If offset r > 0, draw the off-axis PPFD(z, r) curve and vertical connector to on-axis curve
+          if (Math.abs(state.targetRCm) > 0) {
+            const rM = Math.abs(state.targetRCm) / 100.0;
+            const halfBeamRad = ((state.beamAngleDeg * Math.PI) / 180.0) / 2.0;
+
+            ctx.save();
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+              const zCm = 8 + (i / samples) * (maxDistCm - 8);
+              const zM = zCm / 100.0;
+              const dM = Math.sqrt(zM * zM + rM * rM);
+              const alpha = Math.atan2(rM, zM);
+
+              let bFact = 1.0;
+              if (alpha > halfBeamRad) {
+                const delta = alpha - halfBeamRad;
+                bFact = Math.pow(Math.max(0.0, 1.0 - delta / (10.0 * Math.PI / 180.0)), 2.0);
+              }
+              const dirLux = (state.candela * bFact) / (dM * dM);
+              const cosA = state.planeMode === 'horiz' ? Math.cos(alpha) : 1.0;
+              const offPPFD = dirLux * cosA * state.kConv;
+
+              const px = plotX + (zCm / maxDistCm) * plotW;
+              const py = plotY + plotH - Math.min(plotH, (offPPFD / maxPPFDScale) * plotH);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            const onAxisLux = state.candela / Math.max((state.targetZCm / 100) * (state.targetZCm / 100), 1e-4);
+            const onAxisPPFD = onAxisLux * state.kConv;
+            const onAxisY = plotY + plotH - Math.min(plotH, (onAxisPPFD / maxPPFDScale) * plotH);
+
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(currX, onAxisY);
+            ctx.lineTo(currX, currY);
+            ctx.stroke();
+            ctx.restore();
+          }
+
           ctx.fillStyle = "#38bdf8";
           ctx.beginPath();
           ctx.arc(currX, currY, 7, 0, Math.PI * 2);
@@ -2460,7 +2512,10 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
           ctx.fillStyle = "#e0f2fe";
           ctx.font = "bold 11px system-ui";
-          ctx.fillText(isIt ? `🌿 Attuale (${state.targetZCm} cm): ${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹` : `🌿 Current (${state.targetZCm} cm): ${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹`, currX + 10, currY - 8);
+          const lblSensor = Math.abs(state.targetRCm) > 0
+            ? (isIt ? `🌿 Sensore (z=${state.targetZCm} cm, r=${state.targetRCm} cm): ${state.ppfd.toFixed(1)} µmol` : `🌿 Sensor (z=${state.targetZCm} cm, r=${state.targetRCm} cm): ${state.ppfd.toFixed(1)} µmol`)
+            : (isIt ? `🌿 In Asse (${state.targetZCm} cm): ${state.ppfd.toFixed(1)} µmol` : `🌿 On-Axis (${state.targetZCm} cm): ${state.ppfd.toFixed(1)} µmol`);
+          ctx.fillText(lblSensor, currX + 10, currY - 8);
 
           // Axis Labels
           ctx.fillStyle = "#94a3b8";

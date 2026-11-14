@@ -138,18 +138,24 @@ where $\eta_{\text{opt}}$ accounts for lens optical confinement efficiency (FWHM
 ### 4. Target Distance and Illuminance
 For vertical height $z$ and lateral offset $r$:
 $$d = \sqrt{z^2 + r^2}, \quad \cos\alpha = \frac{z}{d}$$
-On a horizontal surface (shelf):
-$$E_v = \frac{I_v}{d^2} \cdot \cos\alpha = \frac{I_v \cdot z}{d^3} \quad [\text{Lux}]$$
+On a horizontal surface (shelf), taking into account the geometric inclination angle of the receiving plane:
+$$E_v = \frac{I_v(\alpha)}{d^2} \cdot \cos\alpha = \frac{I_v(\alpha) \cdot z}{d^3} \quad [\text{Lux}]$$
+*(Note: $I_v(\alpha)$ follows the beam profile with a continuous edge cutoff outside the FWHM half-angle. For pure diffuse 120° emitters, on-axis values $r=0$ strictly match classical planar Lambertian emission).*
 
 ### 5. Spectral Transduction (Lux to PPFD)
 $$\text{PPFD} = E_v \cdot K_{conv} \quad \left[\mu\text{mol m}^{-2}\text{s}^{-1}\right]$$
-where $K_{conv}$ is the empirical conversion factor based on spectral power distribution:
-* **3000K (Warm White):** $K_{conv} \approx 0.0145$
-* **4500K (Neutral White):** $K_{conv} \approx 0.0150$
-* **Horticultural R+B / LM301H:** $K_{conv} \approx 0.0170 - 0.0185$
+where $K_{conv} \equiv \frac{\text{PPF}}{\Phi_v}$ is the radiometric conversion ratio based on the spectral power distribution (SPD):
+* **6500K (Cool White):** $K_{conv} \approx 0.0145$ (69.0 Lux per $\mu\text{mol m}^{-2}\text{s}^{-1}$)
+* **4500K (Neutral White):** $K_{conv} \approx 0.0150$ (66.7 Lux per $\mu\text{mol m}^{-2}\text{s}^{-1}$)
+* **3000K (Warm White):** $K_{conv} \approx 0.0155$ (64.5 Lux per $\mu\text{mol m}^{-2}\text{s}^{-1}$)
+* **Horticultural R+B / LM301H:** $K_{conv} \approx 0.0185 - 0.0195$ (51 – 54 Lux per $\mu\text{mol m}^{-2}\text{s}^{-1}$)
 
 ### 6. Daily Light Integral (DLI)
 $$\text{DLI} = \text{PPFD} \times (\text{hours} \times 3600) \times 10^{-6} \quad \left[\text{mol m}^{-2}\text{day}^{-1}\right]$$
+
+### 7. Physical Assumptions & Scope
+* **Far-Field Point-Source Approximation:** Accurate for distances $d \ge 5 \times \text{emitter diameter}$. For large planar panels (e.g. 65W Quantum Boards) at very short distances ($z < 20\text{ cm}$), the point-source model serves as an upper-bound peak estimate.
+* **Secondary Optics Confinement:** Uses an effective confinement factor $\eta_{\text{opt}}$ to represent real-world FWHM beam energy retention vs. peripheral spill light.
 
 ---
 
