@@ -4,10 +4,13 @@
 // ============================================================================
 
 (function () {
+  let activeLang;
   const getAppLang = () => {
+    if (activeLang) return activeLang;
     const urlLang = new URLSearchParams(window.location.search).get("lang");
     if (urlLang === "it" || urlLang === "en") return urlLang;
-    const stored = localStorage.getItem("ppfd-lang") || localStorage.getItem("site-lang");
+    let stored;
+    try { stored = localStorage.getItem("ppfd-lang") || localStorage.getItem("site-lang"); } catch { /* Local files may lack storage. */ }
     if (stored === "it" || stored === "en") return stored;
     if (navigator.language && navigator.language.toLowerCase().startsWith("it")) return "it";
     return "en";
@@ -20,30 +23,65 @@
   const TRANSLATIONS = {
     en: {
       page_title: "PPFD & LED Grow Light | Photobiological Plant Lighting",
-      hud_desc: "Photometric & radiometric photon flux model estimating PPFD from commercial household and grow LEDs for indoor plants.",
+      hud_desc: "Direct light estimate. Plant bands are guides, not growth predictions.",
       view_cone: "💡 Cone Section",
       view_cone_title: "2D Conical Beam & Plant Section",
-      view_heatmap: "🗺️ Radial Heatmap",
-      view_heatmap_title: "Radial Shelf Heatmap (Top View)",
-      view_chart: "📈 PPFD(d) Curve",
-      view_chart_title: "Analytical PPFD vs Distance Curve",
+      view_heatmap: "🗺️ Shelf map",
+      view_heatmap_title: "Shelf map · drag along the horizontal axis",
+      view_chart: "📈 PPFD(z) curve",
+      view_chart_title: "PPFD vs height",
       floating_hint: "Drag plant or sensor to change height z and lateral distance r",
       theory_title: "Photometric and Radiometric Analysis",
       theory_btn: "📖 Theory & Model",
       share_btn: "🔗 Share Setup",
       share_btn_title: "Copy shareable link with current parameters",
       particles_btn: "✨ Particles: ",
-      lbl_custom_min: "Optimal Min (µmol)",
-      lbl_custom_max: "Optimal Max (µmol)",
+      lbl_custom_min: "Min PPFD",
+      lbl_custom_max: "Max PPFD",
 
-      hero_label: "Photon Flux Density (PPFD)",
+      hero_label: "Estimated PPFD",
 
       sec_plant: "Indoor Plant Species",
-      sec_presets: "Commercial Lamp Presets",
+      sec_presets: "Lamp examples",
+      preset_bulb9: "💡 Warm LED 9 W",
+      preset_spot20: "🔦 Wide spot 20 W · 60°",
+      preset_board32: "☀️ Panel 32 W",
+      preset_board100: "☀️ Panel 100 W",
+      preset_strip10: "📏 LED strip 10 W",
+      editor_create: "Create preset",
+      editor_personal: "My presets",
+      editor_edit: "Edit",
+      editor_edit_title: "Edit preset",
+      editor_save: "Save and apply",
+      editor_cancel: "Cancel",
+      editor_remove: "Delete",
+      editor_confirm: "Confirm deletion",
+      editor_local: "Saved in this browser. Shared links include the settings, not the name.",
+      editor_session: "Storage unavailable. Changes last only until reload.",
+      editor_label: "Preset name",
+      editor_lamp: "Light source",
+      editor_powerW: "Power · W",
+      editor_efficacyLmW: "Efficacy · lm/W",
+      editor_beamAngleDeg: "Beam width · °",
+      editor_forward: "Forward flux · %",
+      editor_kConv: "PPFD per lux",
+      editor_geometry: "Source geometry",
+      editor_placement: "Position and exposure",
+      editor_targetZCm: "Height z · cm",
+      editor_targetRCm: "Offset r · cm",
+      editor_photoperiodH: "Hours per day",
+      editor_planeMode: "Sensor plane",
+      editor_plantId: "Plant profile",
+      editor_cmin: "Min PPFD",
+      editor_cmax: "Max PPFD",
+      editor_invalid: "Check the values and limits.",
+      editor_duplicate: "This name is already in use.",
+      editor_range: "Maximum must exceed minimum by at least 10.",
+      editor_blank: "Enter a name.",
       sec_electro: "Electro-Optical Source Parameters",
       sec_geometry: "Placement & Geometry",
       sec_spectrum: "Spectrum & Radiometric Conversion",
-      sec_photoperiod: "Photoperiod & Daily DLI",
+      sec_photoperiod: "Photoperiod & DLI",
       sec_metrics: "Real-Time Calculated Metrics",
       sec_visual: "Visual Options",
 
@@ -61,42 +99,43 @@
       plant_custom: "Custom (Manual Target)",
 
       preset_doc35: "💡 35W E27 120° (Model)",
-      preset_sansi36: "🎯 Sansi 36W (60° TIR)",
+      preset_sansi36: "🎯 SANSI BR30 36 W",
+      preset_sansi10: "🎯 SANSI PAR20 10 W",
       preset_bulb15: "🏠 Home LED 15W (120°)",
       preset_spot8: "🔦 GU10 Spot 8W (38°)",
-      preset_board65: "☀️ Quantum 65W (LM301H)",
+      preset_board65: "☀️ Panel 65 W",
       preset_strip20: "📏 Grow Strip 20W (120°)",
 
-      lbl_power: "Electrical Power ($P_{el}$)",
-      lbl_efficacy: "Luminous Efficacy ($\\eta_v$)",
-      lbl_beam: "Beam Angle ($\\theta$)",
-      lbl_z: "Vertical Distance ($z$)",
-      lbl_r: "Lateral Offset ($r$)",
+      lbl_power: "Electrical Power",
+      lbl_efficacy: "Luminous efficacy",
+      lbl_beam: "Full angle at half intensity",
+      lbl_z: "Vertical Distance (z)",
+      lbl_r: "Lateral Offset (r)",
       lbl_target_surface: "Target Surface Plane",
-      btn_plane_horiz: "🌿 Horizontal (cos α)",
-      btn_plane_normal: "🎯 Direct Normal",
-      lbl_kconv: "Conversion Factor ($K_{conv}$)",
+      btn_plane_horiz: "🌿 Horizontal",
+      btn_plane_normal: "🎯 Facing center",
+      lbl_kconv: "Estimated PPFD per lux",
       spec_3000k: "3000K Warm",
       spec_4500k: "4500K Neutral",
-      spec_horti: "Horticultural R+B",
+      spec_horti: "Grow (example)",
       lbl_hours: "Photoperiod (Hours / Day)",
 
-      metric_dli: "☀️ Daily DLI",
+      metric_dli: "☀️ DLI",
       metric_lux: "💡 Illuminance",
       metric_lumen: "🔆 Total Flux",
-      metric_candela: "🔦 On-Axis Intensity",
-      metric_omega: "📐 Solid Angle",
+      metric_candela: "🔦 Axis · far field",
+      metric_omega: "📐 Half-intensity cone",
       metric_cost: "⚡ Energy Cost",
 
-      lbl_opt_eff: "Beam Confinement / Lens ($\\eta_{\\text{opt}}$)",
-      lbl_opt_eff_min: "41% (Sansi FWHM Lenses)",
-      lbl_opt_eff_max: "100% (Ideal Cone)",
+      lbl_opt_eff: "Forward flux fraction",
+      lbl_opt_eff_min: "30%",
+      lbl_opt_eff_max: "100%",
       view_mode_aria: "View Mode",
       theory_btn_title: "Scientific explanation and KaTeX formulas",
       particles_btn_title: "Toggle photon particles",
       gauge_low_title: "Low",
-      gauge_opt_title: "Optimal",
-      gauge_high_title: "High / Leaf Scorch",
+      gauge_opt_title: "In range",
+      gauge_high_title: "Above range",
       close_aria: "Close",
 
       btn_isophotes: "⭕ Iso-PPFD Lines",
@@ -107,30 +146,65 @@
     },
     it: {
       page_title: "PPFD & Illuminazione Piante LED | Calcolatore Fotobiologico",
-      hud_desc: "Modello fotometrico e radiometrico per la stima del flusso fotonico fotosintetico di LED commerciali per piante da interno.",
+      hud_desc: "Stima della sola luce diretta. Fasce indicative, non previsioni di crescita.",
       view_cone: "💡 Sezione Cono",
       view_cone_title: "Sezione 2D Fascio Conico & Pianta",
-      view_heatmap: "🗺️ Mappa Radiale",
-      view_heatmap_title: "Mappa Radiale Mensola (Vista dall'Alto)",
-      view_chart: "📈 Curva PPFD(d)",
-      view_chart_title: "Curva Analitica PPFD vs Distanza",
+      view_heatmap: "🗺️ Mappa",
+      view_heatmap_title: "Mappa della mensola · trascina lungo l’asse orizzontale",
+      view_chart: "📈 Curva PPFD(z)",
+      view_chart_title: "PPFD in funzione della quota",
       floating_hint: "Trascina la pianta o il sensore per cambiare altezza z e distanza laterale r",
       theory_title: "Analisi Fotometrica e Radiometrica",
       theory_btn: "📖 Teoria & Modello",
       share_btn: "🔗 Condividi",
       share_btn_title: "Copia link con la configurazione attuale",
       particles_btn: "✨ Particelle: ",
-      lbl_custom_min: "Min Ottimale (µmol)",
-      lbl_custom_max: "Max Ottimale (µmol)",
+      lbl_custom_min: "Min PPFD",
+      lbl_custom_max: "Max PPFD",
 
-      hero_label: "Densità Flusso Fotonico (PPFD)",
+      hero_label: "PPFD stimata",
 
       sec_plant: "Specie di Pianta da Interno",
-      sec_presets: "Preset Lampadine Commerciali",
+      sec_presets: "Esempi di lampade",
+      preset_bulb9: "💡 LED caldo 9 W",
+      preset_spot20: "🔦 Spot 20 W · 60°",
+      preset_board32: "☀️ Pannello 32 W",
+      preset_board100: "☀️ Pannello 100 W",
+      preset_strip10: "📏 Barra LED 10 W",
+      editor_create: "Crea preset",
+      editor_personal: "I miei preset",
+      editor_edit: "Modifica",
+      editor_edit_title: "Modifica preset",
+      editor_save: "Salva e applica",
+      editor_cancel: "Annulla",
+      editor_remove: "Elimina",
+      editor_confirm: "Conferma eliminazione",
+      editor_local: "Salvato in questo browser. Il link condivide i parametri, non il nome.",
+      editor_session: "Archivio non disponibile. Le modifiche resteranno solo fino alla ricarica della pagina.",
+      editor_label: "Nome del preset",
+      editor_lamp: "Sorgente luminosa",
+      editor_powerW: "Potenza · W",
+      editor_efficacyLmW: "Efficacia · lm/W",
+      editor_beamAngleDeg: "Apertura · °",
+      editor_forward: "Flusso frontale · %",
+      editor_kConv: "PPFD per lux",
+      editor_geometry: "Geometria sorgente",
+      editor_placement: "Posizione ed esposizione",
+      editor_targetZCm: "Quota z · cm",
+      editor_targetRCm: "Offset r · cm",
+      editor_photoperiodH: "Ore al giorno",
+      editor_planeMode: "Piano sensore",
+      editor_plantId: "Profilo pianta",
+      editor_cmin: "PPFD minima",
+      editor_cmax: "PPFD massima",
+      editor_invalid: "Controlla i valori e i limiti.",
+      editor_duplicate: "Questo nome è già in uso.",
+      editor_range: "Il massimo deve superare il minimo di almeno 10.",
+      editor_blank: "Inserisci un nome.",
       sec_electro: "Parametri Elettro-Ottici Sorgente",
       sec_geometry: "Posizionamento & Geometria",
       sec_spectrum: "Spettro & Conversione Radiometrica",
-      sec_photoperiod: "Fotoperiodo & DLI Giornaliero",
+      sec_photoperiod: "Fotoperiodo & DLI",
       sec_metrics: "Metriche Calcolate in Tempo Reale",
       sec_visual: "Opzioni Grafiche",
 
@@ -148,42 +222,43 @@
       plant_custom: "Personalizzato (Manuale)",
 
       preset_doc35: "💡 35W E27 120° (Modello)",
-      preset_sansi36: "🎯 Sansi 36W (60° TIR)",
+      preset_sansi36: "🎯 SANSI BR30 36 W",
+      preset_sansi10: "🎯 SANSI PAR20 10 W",
       preset_bulb15: "🏠 LED Casa 15W (120°)",
       preset_spot8: "🔦 Spot GU10 8W (38°)",
-      preset_board65: "☀️ Quantum 65W (LM301H)",
+      preset_board65: "☀️ Pannello 65 W",
       preset_strip20: "📏 Barra LED 20W (120°)",
 
-      lbl_power: "Potenza Elettrica ($P_{el}$)",
-      lbl_efficacy: "Efficienza Luminosa ($\\eta_v$)",
-      lbl_beam: "Angolo del Fascio ($\\theta$)",
-      lbl_opt_eff: "Confinamento Fascio / Lente ($\\eta_{\\text{ott}}$)",
-      lbl_opt_eff_min: "41% (Lenti Sansi FWHM)",
-      lbl_opt_eff_max: "100% (Cono Ideale)",
-      lbl_z: "Distanza Verticale ($z$)",
-      lbl_r: "Offset Laterale ($r$)",
+      lbl_power: "Potenza Elettrica",
+      lbl_efficacy: "Efficacia luminosa",
+      lbl_beam: "Angolo totale a metà intensità",
+      lbl_opt_eff: "Quota di flusso frontale",
+      lbl_opt_eff_min: "30%",
+      lbl_opt_eff_max: "100%",
+      lbl_z: "Distanza Verticale (z)",
+      lbl_r: "Offset Laterale (r)",
       lbl_target_surface: "Superficie Bersaglio",
-      btn_plane_horiz: "🌿 Orizzontale (cos α)",
-      btn_plane_normal: "🎯 Ortogonale Diretta",
-      lbl_kconv: "Fattore di Conversione ($K_{conv}$)",
+      btn_plane_horiz: "🌿 Orizzontale",
+      btn_plane_normal: "🎯 Verso il centro",
+      lbl_kconv: "PPFD per lux stimata",
       spec_3000k: "3000K Caldo",
       spec_4500k: "4500K Neutro",
-      spec_horti: "Orticolo R+B",
+      spec_horti: "Orticolo (es.)",
       lbl_hours: "Ore di Luce / Giorno",
 
-      metric_dli: "☀️ DLI Giornaliero",
+      metric_dli: "☀️ DLI",
       metric_lux: "💡 Illuminamento",
       metric_lumen: "🔆 Flusso Totale",
-      metric_candela: "🔦 Intensità Asse",
-      metric_omega: "📐 Angolo Solido",
+      metric_candela: "🔦 Asse · campo lontano",
+      metric_omega: "📐 Cono a metà intensità",
       metric_cost: "⚡ Costo Energia",
 
       view_mode_aria: "Modalità Vista",
       theory_btn_title: "Spiegazione scientifica e formule KaTeX",
       particles_btn_title: "Attiva/Disattiva particelle fotoniche",
       gauge_low_title: "Basso",
-      gauge_opt_title: "Ottimale",
-      gauge_high_title: "Alto / Bruciatura",
+      gauge_opt_title: "In fascia",
+      gauge_high_title: "Sopra la fascia",
       close_aria: "Chiudi",
 
       btn_isophotes: "⭕ Linee Iso-PPFD",
@@ -198,7 +273,8 @@
     const targetLang = lang === "it" ? "it" : "en";
     const t = TRANSLATIONS[targetLang];
     document.documentElement.lang = targetLang;
-    localStorage.setItem("ppfd-lang", targetLang);
+    activeLang = targetLang;
+    try { localStorage.setItem("ppfd-lang", targetLang); } catch { /* Keep in memory. */ }
 
     if (t.page_title) document.title = t.page_title;
 
@@ -280,10 +356,13 @@
     });
 
     // Presets
-    const presetKeys = ["doc35", "sansi36", "bulb15", "spot8", "board65", "strip20"];
-    presetKeys.forEach((k) => {
-      const el = document.getElementById(`preset-${k}`);
+    document.querySelectorAll('#preset-lamps-grid button').forEach(el => {
+      const k = el.id.slice(7);
       if (el && t[`preset_${k}`]) el.textContent = t[`preset_${k}`];
+    });
+
+    document.querySelectorAll('[data-editor]').forEach(el => {
+      el.textContent = t[`editor_${el.dataset.editor}`];
     });
 
     // Controls
@@ -443,6 +522,7 @@
     init();
   }
 
+  window.presetText = key => TRANSLATIONS[getAppLang()][`editor_${key}`];
   window.applyAppLang = applyLang;
   window.applyPlaygroundLang = applyLang;
 })();

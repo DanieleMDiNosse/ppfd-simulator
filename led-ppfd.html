@@ -6,7 +6,7 @@
     <title>PPFD &amp; Illuminazione Piante LED | Calcolatore Fotobiologico</title>
     <meta
       name="description"
-      content="Simulatore e calcolatore fotometrico e quantico (PPFD, DLI, Lux) per lampadine commerciali a LED e piante da interno. Modellazione conica analitica da first-principles."
+      content="Stima della luce diretta sulle piante: PPFD, dose giornaliera e illuminamento. Sorgente puntiforme, pannello o barra."
     />
     <meta name="emoji" content="🌿" />
     <meta name="theme-color" content="#22c55e" />
@@ -279,6 +279,7 @@
       }
       .gauge-verdict {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         font-size: 0.73rem;
         font-weight: 600;
@@ -288,6 +289,62 @@
         display: flex;
         align-items: center;
         gap: 0.3rem;
+      }
+
+      /* Personal preset library and editor */
+      #preset-lamps-grid .btn { min-height: 38px; }
+      .preset-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; margin-top: .55rem; }
+      .apply-preset { justify-content: flex-start; overflow-wrap: anywhere; text-align: left; }
+      #new-preset { min-height: 38px; }
+      #preset-editor {
+        width: min(540px, 96vw);
+        max-width: 96vw;
+        max-height: 94vh;
+        max-height: 94dvh;
+        padding: 0;
+        border: 1px solid #334155;
+        border-radius: 18px;
+        background: #0c1320;
+        color: #f1f5f9;
+        color-scheme: dark;
+        overscroll-behavior: contain;
+      }
+      #preset-editor::backdrop { background: rgba(3, 7, 15, .78); }
+      #preset-form { padding: 1.15rem 1.15rem 0; }
+      #preset-form h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
+      #preset-form p, #storage-warning { margin: 0 0 .85rem; font-size: .79rem; line-height: 1.45; color: #a7b6cc; }
+      #storage-warning { color: #fdba74; }
+      .preset-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .65rem .85rem; }
+      .preset-fields h3, .preset-wide { grid-column: 1 / -1; }
+      .preset-fields h3 { margin: .35rem 0 0; color: #86efac; font-size: .82rem; }
+      .preset-fields label { font-size: .78rem; color: #cbd5e1; min-width: 0; }
+      .preset-fields input, .preset-fields select {
+        display: block;
+        margin-top: .22rem;
+        width: 100%;
+        min-width: 0;
+        border-radius: 8px;
+        background: #131f30;
+        color: #f1f5f9;
+        border: 1px solid #334155;
+        font: inherit;
+        font-size: .9rem;
+        padding: .48rem;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      .preset-fields :focus-visible { outline: 2px solid #4ade80; }
+      .preset-actions { position: sticky; bottom: 0; margin-top: 1rem; padding: .75rem 0 1rem; border-top: 1px solid #263449; background: #0c1320; }
+      .preset-actions output { display: block; font-size: .8rem; color: #86efac; margin-bottom: .65rem; }
+      .preset-actions .buttons { display: flex; flex-wrap: wrap; gap: .45rem; }
+      .preset-actions .btn { min-height: 38px; }
+      .preset-actions [hidden] { display: none; }
+      #cancel-preset { margin-left: auto; }
+      #delete-preset, #confirm-delete { color: #fca5a5; }
+      @media (max-width: 600px) {
+        #preset-form { padding: .9rem .8rem 0; }
+        .preset-fields input, .preset-fields select { font-size: 16px; }
+        .preset-fields { gap: .55rem; }
       }
 
       /* Sections & Controls */
@@ -485,6 +542,7 @@
         gap: 0.35rem;
         transition: all 0.15s ease;
       }
+      .btn-auto-z:disabled, .btn-mobile-opt:disabled { opacity: .6; cursor: not-allowed; }
       .btn-auto-z:hover {
         background: rgba(34, 197, 94, 0.28);
         color: #fff;
@@ -955,11 +1013,11 @@
       <button class="view-btn active" id="view-cone" title="Sezione 2D Fascio Conico &amp; Pianta">
         💡 Sezione Cono
       </button>
-      <button class="view-btn" id="view-heatmap" title="Mappa Radiale Mensola (Vista dall'Alto)">
-        🗺️ Mappa Radiale
+      <button class="view-btn" id="view-heatmap" title="Mappa Mensola (Vista dall'Alto)">
+        🗺️ Mappa
       </button>
       <button class="view-btn" id="view-chart" title="Curva Analitica PPFD vs Distanza">
-        📈 Curva PPFD(d)
+        📈 Curva PPFD(z)
       </button>
     </div>
 
@@ -982,12 +1040,12 @@
         <div class="mobile-mini-top">
           <span class="mobile-mini-ppfd" id="mobile-mini-ppfd">185.6</span>
           <span class="mobile-mini-unit">µmol m⁻² s⁻¹</span>
-          <span class="mobile-mini-status" id="mobile-mini-status">🌿 Ottimale</span>
+          <span class="mobile-mini-status" id="mobile-mini-status">PPFD ✓</span>
         </div>
         <div class="mobile-mini-sub" id="mobile-mini-sub">z=30cm · r=0cm · DLI 8.0 mol m⁻² d⁻¹</div>
       </div>
       <div class="mobile-mini-actions">
-        <button type="button" class="btn-mobile-opt" id="btn-mobile-opt" title="Posiziona a distanza ottimale">
+        <button type="button" class="btn-mobile-opt" id="btn-mobile-opt" title="Centra nella fascia">
           🎯 <span id="lbl-mobile-opt">z=26cm</span>
         </button>
       </div>
@@ -1023,14 +1081,14 @@
           </div>
         </div>
         <p class="hud-desc">
-          Modello fotometrico e radiometrico per la stima del flusso fotonico fotosintetico di LED commerciali per piante da interno.
+          Stima della sola luce diretta. Fasce indicative, non previsioni di crescita.
         </p>
       </div>
 
       <!-- Hero PPFD KPI Card -->
       <div class="ppfd-hero-card">
         <div class="ppfd-hero-top">
-          <span class="ppfd-hero-label" id="lbl-hero-ppfd">Densità Flusso Fotonico (PPFD)</span>
+          <span class="ppfd-hero-label" id="lbl-hero-ppfd">PPFD stimata</span>
           <span style="font-size: 0.7rem; color: #86efac; font-family: monospace;" id="val-leaf-dist">d = 30.0 cm</span>
         </div>
         <div style="display: flex; align-items: baseline;">
@@ -1042,14 +1100,14 @@
           <div class="gauge-track">
             <div class="gauge-segments">
               <div class="seg-low" id="seg-low" title="Basso"></div>
-              <div class="seg-opt" id="seg-opt" title="Ottimale"></div>
-              <div class="seg-high" id="seg-high" title="Alto / Bruciatura"></div>
+              <div class="seg-opt" id="seg-opt" title="In fascia"></div>
+              <div class="seg-high" id="seg-high" title="Sopra la fascia"></div>
             </div>
             <div class="gauge-marker" id="gauge-marker" style="left: 48%;"></div>
           </div>
           <div class="gauge-verdict">
-            <span class="gauge-status-text" id="gauge-status-text">🌿 Crescita Ottimale</span>
-            <span style="font-size: 0.68rem; color: #94a3b8;" id="gauge-target-range">Target: 100 - 250 µmol m⁻² s⁻¹</span>
+            <span class="gauge-status-text" id="gauge-status-text">🌿 PPFD in fascia</span>
+            <span style="font-size: 0.68rem; color: #94a3b8;" id="gauge-target-range">Target: 120 - 250 µmol m⁻² s⁻¹</span>
           </div>
         </div>
       </div>
@@ -1073,76 +1131,92 @@
 
       <div class="plant-info-card" id="plant-info-card">
         <p class="plant-info-text" id="plant-info-text">
-          Aroide tropicale: ama luce filtrata brillante senza sole diretto cocente.
+          Per una Monstera confronta la luce sulle foglie più alte con quella alla base. La chioma può fare ombra.
         </p>
         <div class="custom-ppfd-row" id="custom-ppfd-row">
           <div class="num-input-group">
-            <label for="input-custom-min" id="lbl-custom-min">Min Ottimale (µmol)</label>
-            <input type="number" id="input-custom-min" min="10" max="1200" step="10" value="100" />
+            <label for="input-custom-min" id="lbl-custom-min">Min PPFD</label>
+            <input type="number" id="input-custom-min" min="10" max="1200" step="1" value="100" />
           </div>
           <div class="num-input-group">
-            <label for="input-custom-max" id="lbl-custom-max">Max Ottimale (µmol)</label>
-            <input type="number" id="input-custom-max" min="20" max="1500" step="10" value="250" />
+            <label for="input-custom-max" id="lbl-custom-max">Max PPFD</label>
+            <input type="number" id="input-custom-max" min="20" max="1500" step="1" value="250" />
           </div>
         </div>
         <div class="plant-info-meta">
           <span class="dli-pill" id="plant-dli-target">☀️ Target DLI: 6 - 12 mol m⁻² d⁻¹</span>
-          <span class="dli-pill" id="plant-z-range">📏 Quota: 21 - 31 cm</span>
+          <span class="dli-pill" id="plant-z-range"></span>
         </div>
-        <button type="button" class="btn-auto-z" id="btn-auto-z" title="Posiziona automaticamente la pianta alla distanza ottimale in asse">
-          🎯 <span id="lbl-auto-z">Posiziona a Distanza Ottimale (z = 26 cm)</span>
+        <button type="button" class="btn-auto-z" id="btn-auto-z" title="Centra nella fascia">
+          🎯 <span id="lbl-auto-z">Centra nella fascia</span>
         </button>
       </div>
 
-      <!-- Commercial Lamp Presets -->
-      <div class="section-label" id="sec-presets">Preset Lampadine Commerciali</div>
+      <!-- Lamp examples and personal setups -->
+      <div class="section-label" id="sec-presets">Esempi di lampade</div>
       <div class="btn-grid" id="preset-lamps-grid">
         <button class="btn active" id="preset-doc35">💡 35W E27 120° (Modello)</button>
-        <button class="btn" id="preset-sansi36">🎯 Sansi 36W (60° TIR)</button>
+        <button class="btn" id="preset-bulb9">💡 LED caldo 9 W</button>
+        <button class="btn" id="preset-sansi36">🎯 SANSI BR30 36 W</button>
+        <button class="btn" id="preset-sansi10">🎯 SANSI PAR20 10 W</button>
         <button class="btn" id="preset-bulb15">🏠 LED Casa 15W (120°)</button>
         <button class="btn" id="preset-spot8">🔦 Spot GU10 8W (38°)</button>
-        <button class="btn" id="preset-board65">☀️ Quantum 65W (LM301H)</button>
+        <button class="btn" id="preset-spot20">🔦 Spot 20 W · 60°</button>
+        <button class="btn" id="preset-board32">☀️ Pannello 32 W</button>
+        <button class="btn" id="preset-board65">☀️ Pannello 65 W</button>
+        <button class="btn" id="preset-board100">☀️ Pannello 100 W</button>
+        <button class="btn" id="preset-strip10">📏 Barra LED 10 W</button>
         <button class="btn" id="preset-strip20">📏 Barra LED 20W (120°)</button>
       </div>
+      <div id="preset-library" hidden>
+        <div class="section-label" data-editor="personal">I miei preset</div>
+        <div id="saved-presets"></div>
+      </div>
+      <button type="button" class="btn primary" id="new-preset" aria-haspopup="dialog">＋ <span data-editor="create">Crea preset</span></button>
+      <p id="storage-warning" data-editor="session" role="status" hidden></p>
 
+        <select class="custom-select" id="source-geometry" aria-label="Sorgente">
+          <option value="point">Sorgente puntiforme</option>
+          <option value="panel">Pannello 30 × 30 cm · 12 × 12</option>
+          <option value="strip">Barra 60 cm · 24 elementi</option>
+        </select>
       <!-- Lamp Physical Parameters -->
       <div class="section-label" id="sec-electro">Parametri Elettro-Ottici Sorgente</div>
       <div class="control-box">
         <div class="control-header">
-          <span class="control-label" id="lbl-power">Potenza Elettrica ($P_{el}$)</span>
+          <span class="control-label" id="lbl-power">Potenza Elettrica</span>
           <span class="control-val" id="val-power">35 W</span>
         </div>
-        <input type="range" id="slider-power" min="5" max="150" step="1" value="35" />
+        <input type="range" id="slider-power" min="5" max="150" step="0.1" value="35" />
       </div>
 
       <div class="control-box">
         <div class="control-header">
-          <span class="control-label" id="lbl-efficacy">Efficienza Luminosa ($\eta_v$)</span>
+          <span class="control-label" id="lbl-efficacy">Efficacia luminosa</span>
           <span class="control-val" id="val-efficacy">100 lm/W</span>
         </div>
-        <input type="range" id="slider-efficacy" min="50" max="220" step="5" value="100" />
+        <input type="range" id="slider-efficacy" min="50" max="220" step="0.1" value="100" />
       </div>
 
       <div class="control-box">
         <div class="control-header">
-          <span class="control-label" id="lbl-beam">Angolo del Fascio ($\theta$)</span>
+          <span class="control-label" id="lbl-beam">Angolo del fascio (θ)</span>
           <span class="control-val" id="val-beam">120°</span>
         </div>
-        <input type="range" id="slider-beam" min="20" max="160" step="2" value="120" />
+        <input type="range" id="slider-beam" min="20" max="160" step="any" value="120" />
       </div>
 
       <div class="control-box">
         <div class="control-header">
-          <span class="control-label" id="lbl-opt-eff">Confinamento Fascio / Lente ($\eta_{\text{ott}}$)</span>
+          <span class="control-label" id="lbl-opt-eff">Quota di flusso frontale</span>
           <span class="control-val" id="val-opt-eff">100%</span>
         </div>
         <input type="range" id="slider-opt-eff" min="30" max="100" step="1" value="100" />
         <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: #64748b;">
-          <span id="lbl-opt-eff-min">41% (Lenti Sansi FWHM)</span>
-          <span id="lbl-opt-eff-max">100% (Cono Ideale)</span>
+            <span id="lbl-opt-eff-min">30%</span>
+            <span id="lbl-opt-eff-max">100%</span>
         </div>
         <div id="opt-eff-hint" style="font-size: 0.69rem; color: #4ade80; margin-top: 0.25rem; line-height: 1.35;">
-          🌿 Emissione naturale Lambertiana (~100% nel semispazio per bulbi diffusi e quantum board a 120°)
         </div>
       </div>
 
@@ -1150,15 +1224,15 @@
       <div class="section-label" id="sec-geometry">Posizionamento &amp; Geometria</div>
       <div class="control-box">
         <div class="control-header">
-          <span class="control-label" id="lbl-z">Distanza Verticale ($z$)</span>
+          <span class="control-label" id="lbl-z">Distanza Verticale (z)</span>
           <span class="control-val" id="val-z">30 cm</span>
         </div>
-        <input type="range" id="slider-z" min="5" max="120" step="1" value="30" />
+        <input type="range" id="slider-z" min="5" max="120" step="0.01" value="30" />
       </div>
 
       <div class="control-box">
         <div class="control-header">
-          <span class="control-label" id="lbl-r">Offset Laterale ($r$)</span>
+          <span class="control-label" id="lbl-r">Offset Laterale (r)</span>
           <div style="display: flex; align-items: center; gap: 0.35rem;">
             <button type="button" id="btn-center-r" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #94a3b8; border-radius: 5px; font-size: 0.62rem; padding: 0.1rem 0.35rem; cursor: pointer;" title="Centra sotto la lampada (r = 0)">r=0</button>
             <span class="control-val" id="val-r">0 cm</span>
@@ -1173,8 +1247,8 @@
           <span class="control-val" id="val-plane-mode" style="font-size: 0.72rem; color: #94a3b8;">Orizzontale (Mensola)</span>
         </div>
         <div class="btn-grid" style="margin-top: 0.2rem;">
-          <button class="btn active" id="btn-plane-horiz" style="font-size: 0.7rem;">🌿 Orizzontale (cos α)</button>
-          <button class="btn" id="btn-plane-normal" style="font-size: 0.7rem;">🎯 Ortogonale Diretta</button>
+          <button class="btn active" id="btn-plane-horiz" style="font-size: 0.7rem;">🌿 Orizzontale</button>
+          <button class="btn" id="btn-plane-normal" style="font-size: 0.7rem;">🎯 Verso il centro</button>
         </div>
       </div>
 
@@ -1182,19 +1256,19 @@
       <div class="section-label" id="sec-spectrum">Spettro &amp; Conversione Radiometrica</div>
       <div class="control-box">
         <div class="control-header">
-          <span class="control-label" id="lbl-kconv">Fattore di Conversione ($K_{conv}$)</span>
+          <span class="control-label" id="lbl-kconv">PPFD per lux stimata</span>
           <span class="control-val" id="val-kconv">0.0150</span>
         </div>
-        <input type="range" id="slider-kconv" min="0.0110" max="0.0220" step="0.0005" value="0.0150" />
+        <input type="range" id="slider-kconv" min="0.0110" max="0.0300" step="any" value="0.0150" />
         <div class="btn-grid-3" style="margin-top: 0.2rem;">
           <button class="btn" id="spec-3000k" style="font-size: 0.68rem;">3000K Caldo</button>
           <button class="btn active" id="spec-4500k" style="font-size: 0.68rem;">4500K Neutro</button>
-          <button class="btn" id="spec-horti" style="font-size: 0.68rem;">Orticolo R+B</button>
+          <button class="btn" id="spec-horti" style="font-size: 0.68rem;">Orticolo (es.)</button>
         </div>
       </div>
 
       <!-- Photoperiod & DLI -->
-      <div class="section-label" id="sec-photoperiod">Fotoperiodo &amp; DLI Giornaliero</div>
+      <div class="section-label" id="sec-photoperiod">Fotoperiodo &amp; DLI</div>
       <div class="control-box">
         <div class="control-header">
           <span class="control-label" id="lbl-hours">Ore di Luce / Giorno</span>
@@ -1207,7 +1281,7 @@
       <div class="section-label" id="sec-metrics">Metriche Calcolate in Tempo Reale</div>
       <div class="metrics-grid">
         <div class="metric-card">
-          <span class="metric-lbl" id="lbl-metric-dli">☀️ DLI Giornaliero</span>
+          <span class="metric-lbl" id="lbl-metric-dli">☀️ DLI</span>
           <span class="metric-num" id="metric-dli">8.0 mol</span>
           <span class="metric-sub">mol m⁻² giorno⁻¹</span>
         </div>
@@ -1246,6 +1320,40 @@
       </div>
     </div>
 
+    <dialog id="preset-editor" aria-labelledby="preset-title">
+      <form id="preset-form">
+        <h2 id="preset-title"></h2>
+        <p data-editor="local" id="preset-note"></p>
+        <div class="preset-fields">
+          <label class="preset-wide"><span data-editor="label">Nome del preset</span><input type="text" name="label" required maxlength="48" autocomplete="off" /></label>
+          <h3 data-editor="lamp">Sorgente luminosa</h3>
+          <label><span data-editor="powerW">Potenza · W</span><input type="number" name="powerW" required /></label>
+          <label><span data-editor="efficacyLmW">Efficacia · lm/W</span><input type="number" name="efficacyLmW" required /></label>
+          <label><span data-editor="beamAngleDeg">Apertura · °</span><input type="number" name="beamAngleDeg" required /></label>
+          <label><span data-editor="forward">Flusso frontale · %</span><input type="number" name="forward" required /></label>
+          <label><span data-editor="kConv">PPFD per lux</span><input type="number" name="kConv" required /></label>
+          <label><span data-editor="geometry">Geometria sorgente</span><select name="geometry" required></select></label>
+          <h3 data-editor="placement">Posizione ed esposizione</h3>
+          <label><span data-editor="targetZCm">Quota z · cm</span><input type="number" name="targetZCm" required /></label>
+          <label><span data-editor="targetRCm">Offset r · cm</span><input type="number" name="targetRCm" required /></label>
+          <label><span data-editor="photoperiodH">Ore al giorno</span><input type="number" name="photoperiodH" required /></label>
+          <label><span data-editor="planeMode">Piano sensore</span><select name="planeMode" required></select></label>
+          <label class="preset-wide"><span data-editor="plantId">Profilo pianta</span><select name="plantId" required></select></label>
+          <label><span data-editor="cmin">PPFD minima</span><input type="number" name="cmin" required /></label>
+          <label><span data-editor="cmax">PPFD massima</span><input type="number" name="cmax" required /></label>
+        </div>
+        <div class="preset-actions">
+          <output id="preset-preview" aria-live="polite"></output>
+          <div class="buttons">
+            <button type="button" class="btn" id="delete-preset" data-editor="remove" hidden>Elimina</button>
+            <button type="button" class="btn" id="confirm-delete" data-editor="confirm" hidden>Conferma eliminazione</button>
+            <button type="button" class="btn" id="cancel-preset" data-editor="cancel">Annulla</button>
+            <button type="submit" class="btn primary" id="save-preset" data-editor="save">Salva e applica</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Theory Modal (KaTeX) -->
     <div class="modal-overlay" id="theory-modal">
       <div class="modal-box">
@@ -1255,249 +1363,47 @@
         </h2>
 
         <div id="theory-content-it">
-          <p>
-            Questo simulatore formalizza il modello fisico per stimare la densità di flusso fotonico fotosintetico
-            (<strong>PPFD</strong>) generata da sorgenti LED commerciali, mappando l'energia elettrica nei fotoni assorbiti
-            dal tessuto fogliare delle piante da appartamento.
-          </p>
-
-          <h3>1. Trasformazione Elettro-Ottica (Da Watt a Lumen)</h3>
-          <p>
-            Dalla potenza elettrica attiva assorbita $P_{el}$ (W) si ottiene il flusso luminoso totale emesso $\Phi_v$ (Lumen, lm),
-            tramite l'efficienza luminosa reale $\eta_v$ (lm/W):
-          </p>
-          <p>$$\Phi_v = P_{el} \cdot \eta_v$$</p>
-          <p>
-            Per chip SMD 2835 commerciali con diffusore opaco, $\eta_v \approx 100 \text{ lm/W}$. Per $P_{el} = 35\text{ W}$,
-            $\Phi_v \approx 3500\text{ lm}$.
-          </p>
-
-          <h3>2. Propagazione Spaziale, Legge di Lambert e Geometria del Fascio</h3>
-          <p>
-            Le lampade presentano una geometria direzionale a cono di apertura (beam angle) $\theta$. L'angolo solido $\Omega$
-            sotteso da un cono di semi-apertura $\theta/2$ è:
-          </p>
-          <p>$$\Omega = 2\pi \left(1 - \cos\frac{\theta}{2}\right) \text{ sr}$$</p>
-
-          <p><strong>Perché 120° è l'angolo naturale dei chip LED?</strong></p>
-          <p>
-            Un chip LED piano (SMD) non collimato emette luce per natura secondo la <strong>legge del coseno di Lambert</strong>:
-            $I(\alpha) = I_0 \cos(\alpha)$, dove $\alpha$ è l'angolo rispetto alla normale. L'angolo in cui l'intensità si dimezza
-            ($I = 0.5 I_0$) soddisfa $\cos(\alpha_{1/2}) = 0.5 \implies \alpha_{1/2} = 60^\circ$.
-            L'apertura complessiva a metà altezza (FWHM) è dunque $2 \times 60^\circ = \mathbf{120^\circ}$.
-          </p>
-          <p>
-            Integrando il fascio lambertiano su tutto l'emisfero anteriore ($2\pi$ steradianti):
-            $$\Phi_v = \int_0^{\pi/2} 2\pi I_0 \cos\alpha \sin\alpha \, d\alpha = \pi I_0 \implies I_0 = \frac{\Phi_v}{\pi}$$
-            Inserendo $\theta = 120^\circ$ nella formula conica si ottiene $\Omega(120^\circ) = 2\pi(1 - 0.5) = \mathbf{\pi \approx 3.1416\text{ sr}}$.
-            Per questo motivo, per una lampadina diffusa a 120°, la formula $\Omega = \pi$ rappresenta l'intero emisfero anteriore:
-            <strong>non c'è alcuna dispersione all'esterno del semispazio utile</strong> e il modello analitico puro risulta esattissimo ($I_v \approx 1114\text{ cd}$ per 3500 lm).
-          </p>
-
-          <p><strong>La formula unificata con efficienza di confinamento ottico:</strong></p>
-          <p>
-            Quando si impiegano lenti secondarie o riflettori (angoli $\le 60^\circ$), solo una frazione $\eta_{\text{ottica}}$ del flusso
-            viene effettivamente convogliata nel cono nominale FWHM, mentre la restante parte si disperde nell'alone (*spill light*).
-            L'intensità in asse reale vale:
-          </p>
-          <p>$$I_v = \frac{\Phi_v \cdot \eta_{\text{ottica}}}{\Omega}$$</p>
-          <p>
-            Applicando la legge dell'inverso del quadrato alla distanza $d$ (metri), l'illuminamento $E_v$ (Lux, lm/m²) su superficie ortogonale è:
-          </p>
-          <p>$$E_v(d) = \frac{I_v}{d^2}$$</p>
-          <p>
-            Per una foglia o sensore orizzontale posto ad altezza $z$ e con spostamento laterale $r$ ($d = \sqrt{z^2+r^2}$ e angolo di incidenza $\alpha = \arctan(r/z)$),
-            la superficie ricevente intercetta il flusso con il fattore di proiezione $\cos\alpha$ (legge di Lambert del ricevitore):
-          </p>
-          <p>$$E_{v,\text{orizz}}(z, r) = \frac{I_v \cdot \cos\alpha}{d^2} = \frac{I_v \cdot z}{(z^2 + r^2)^{3/2}}$$</p>
-          <p>
-            <em>Nota teorica:</em> Nel presente modello analitico conico, $I_v$ rappresenta l'intensità di fascio nel cono utile (con cutoff continuo al bordo FWHM). Per una sorgente diffusa lambertiana pura (120°) senza ottiche secondarie, l'emettitore stesso presenta un ulteriore fattore $\cos\alpha$ ($I(\alpha) = I_0 \cos\alpha$), determinando la nota legge del quarto coseno $E \propto \cos^4\alpha / z^2$. In asse ($r = 0, \alpha = 0$), i due modelli convergono all'identico valore esatto.
-          </p>
-
-          <h3>3. Trasduzione Spettrale (Da Lux a PPFD e DLI)</h3>
-          <p>
-            I Lux sono pesati sulla curva di sensibilità dell'occhio umano $V(\lambda)$ (picco a 555 nm), mentre le piante
-            assorbono fotoni nella banda fotosintetica PAR (400–700 nm).
-            Per LED bianchi a fosfori YAG (4500K), il rapporto costante di trasduzione empirico è:
-          </p>
-          <p>$$K_{conv} = \frac{\text{PPFD}}{E_v} \approx 0.0150 \, \frac{\mu\text{mol m}^{-2}\text{s}^{-1}}{\text{Lux}}$$</p>
-          <p>
-            A $d = 0.30\text{ m}$ (30 cm), $E_v \approx 12377\text{ Lux} \implies \text{PPFD} \approx 185.6\,\mu\text{mol m}^{-2}\text{s}^{-1}$.
-          </p>
-          <p>
-            Il <strong>DLI (Daily Light Integral)</strong>, ovvero la dose giornaliera cumulativa di fotoni fotosintetici, vale:
-          </p>
-          <p>$$\text{DLI} = \text{PPFD} \cdot (\text{ore} \times 3600) \cdot 10^{-6} \approx \text{PPFD} \cdot \text{ore} \cdot 0.0036 \, [\text{mol m}^{-2}\text{giorno}^{-1}]$$</p>
-
-          <h3>4. Limitazioni, Lenti Ottiche e Generalizzazione a Tutte le Configurazioni</h3>
-          <ul>
-            <li><strong>Diodo InGaN + Fosfori YAG:</strong> molta energia viene emessa nel verde/giallo (utile alla vista ma meno fotosensibile). LED orticoli dedicati con diodi 660 nm deep-red raggiungono $K_{conv} \approx 0.0185 - 0.021$.</li>
-            <li><strong>Il tranello del fascio FWHM (Full Width at Half Maximum):</strong> l'angolo dichiarato di 60° delle lenti ottiche non è un cono a gradino (top-hat) ermetico. A $\pm 30^\circ$ l'intensità è solo dimezzata (50%), e una frazione rilevante del flusso (il ~59%) si disperde all'esterno nell'angolo di campo (*field angle*). Nelle lenti secondarie reali, solo il <strong>40%–45% dei fotoni</strong> viene convogliato nel cono centrale di 60°.</li>
-            <li><strong>Perché la Sansi 36W misura 268 µmol/s/m² anziché ~700 µmol/s/m²?</strong>
-              Se si dividesse ingenuamente il 100% del flusso della lampada per l'angolo solido $\Omega_{60^\circ} \approx 0.84\text{ sr}$, si otterrebbe una sovrastima di quasi 3 volte ($\sim 700\,\mu\text{mol}$). Nel test al buio dichiarato dal produttore:
-              <ul>
-                <li>A 1 ft ($d = 30.5\text{ cm}$), l'area illuminata vale $A = \pi (d \cdot \tan 30^\circ)^2 \approx 0.10\text{ m}^2$.</li>
-                <li>Il flusso fotosintetico convogliato sul disco è $\Phi_{\text{cono}} = 268\,\mu\text{mol/m}^2/\text{s} \times 0.10\text{ m}^2 \approx 26.8\,\mu\text{mol/s}$.</li>
-                <li>Poiché il flusso totale emesso dalla Sansi 36W è di circa $65.6\,\mu\text{mol/s}$, il fattore di confinamento reale della lente è esattamente:
-                $$\eta_{\text{ottica}} = \frac{26.8\,\mu\text{mol/s}}{65.6\,\mu\text{mol/s}} \approx 41\%$$
-                </li>
-                <li>Inoltre, la lampadina standard senza lenti (120°) testata a confronto ("Other PPFD") misura <strong>192 µmol/s/m²</strong>: questo convalida perfettamente il modello analitico per sorgenti diffuse (che prediceva 185.6 µmol a 30 cm)!</li>
-              </ul>
-            </li>
-            <li><strong>Guida alla scelta di $\eta_{\text{ottica}}$ per qualsiasi configurazione:</strong>
-              <ul>
-                <li><strong>$\eta_{\text{ottica}} \approx 95\% - 100\%$ (Lampade Diffuse a 120°):</strong> classiche lampadine E27 con bulbo opaco, barre LED lineari e pannelli Quantum Board (Samsung LM301H). Emettono naturalmente su tutto l'emisfero anteriore e non richiedono correzione (il modello teorico puro è esatto entro il 3–5%).</li>
-                <li><strong>$\eta_{\text{ottica}} \approx 60\% - 70\%$ (Faretti Spot con Riflettore parabolico, ~38°):</strong> lampadine spot GU10 o PAR38 con parabola metallica a specchio, che incanalano la maggior parte del flusso nel cono centrale con moderata dispersione laterale.</li>
-                <li><strong>$\eta_{\text{ottica}} \approx 40\% - 45\%$ (Lenti Ottiche su Array Multi-LED, ~60°):</strong> lampade come la Sansi con mini-lenti in plastica montate sopra ciascun diodo, dove l'alone di dispersione a grande angolo assorbe più della metà del flusso totale.</li>
-              </ul>
-            </li>
-          </ul>
-
-          <h3>5. Script Python Originale</h3>
-          <pre class="code-block"><code>import numpy as np
-
-def calculate_photometrics(power_w=35.0, distance_m=0.3, efficacy_lm_w=100.0, 
-                         beam_angle_deg=120.0, lux_to_ppfd=0.015):
-    phi_v = power_w * efficacy_lm_w
-    theta_rad = np.radians(beam_angle_deg)
-    omega = 2 * np.pi * (1 - np.cos(theta_rad / 2))
-    i_v = phi_v / omega
-    lux = i_v / (distance_m ** 2)
-    ppfd = lux * lux_to_ppfd
-    return {'lux': lux, 'ppfd': ppfd, 'candela': i_v, 'lumen': phi_v}
-
-res_30 = calculate_photometrics(distance_m=0.3)
-print(f"PPFD a 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></pre>
+          <h3>Che cosa stima l’app</h3>
+          <p>La densità di flusso fotonico fotosintetico (PPFD) conta i fotoni tra 400 e 700 nm incidenti sul sensore per area e tempo. Non misura l’assorbimento delle foglie. Il modello include solo luce diretta: niente sole, riflessi, ombre o attenuazione della chioma.</p>
+          <h3>Emissione e geometria</h3>
+          <p>Potenza elettrica per efficacia luminosa dà il flusso in lumen. La quota frontale $f$ si riferisce all’intero emisfero anteriore, non al solo cono. L’angolo $\theta$ indica la larghezza totale a metà intensità. Per un emettitore con flusso frontale $\Phi$:</p>
+          <p>$$m=\frac{\ln(1/2)}{\ln\cos(\theta/2)},\quad I(\alpha)=\frac{(m+1)\Phi}{2\pi}\cos^m\alpha$$</p>
+          <p>Integrando sull’emisfero (2π steradianti) si ritrova $\Phi$. A 120° si ottiene un emettitore lambertiano ($m=1$). Il cono di angolo solido $2\pi(1-\cos(\theta/2))$ contiene in questo caso il 75% del flusso. Il bordo non è un taglio. Cono, tinta e particelle sono illustrativi; le isolinee numeriche indicano la PPFD in µmol m⁻² s⁻¹.</p>
+          <p>A distanza $d$, l’illuminamento è $E=I(\alpha)\max(0,\cos\beta)/d^2$, dove β è l’angolo d’incidenza. Sul piano orizzontale $\cos\beta=z/d$. In modalità orientata il sensore punta al centro della lampada. La mappa mostra un sensore così orientato in ciascun punto. Il cursore si sposta lungo la sezione centrale orizzontale.</p>
+          <p>La sorgente puntiforme è adatta al campo lontano, con distanza grande rispetto alla dimensione luminosa. Pannello e barra sono esempi, non apparecchi misurati: griglie di 12 × 12 e 24 × 1 punti, passo 2,5 cm. Si divide il flusso in parti uguali e si sommano i contributi. L’intensità assiale indicata è quella di campo lontano.</p>
+          <h3>Spettro e calibrazione</h3>
+          <p>La conversione $\mathrm{PPFD}=K E$ assume uno spettro indipendente dalla direzione. I fattori per luce bianca e orticola sono esempi: la temperatura di colore non basta a determinarli.</p>
+          <p>Per SANSI si usa il flusso fotonico fotosintetico (PPF, µmol/s) dichiarato e si adatta un singolo profilo alla PPFD a 30,48 cm, assunta in asse. PAR20 10 W: 16,8 e 97,91; BR30 36 W: 65,6 e 265,58. Si assume emissione frontale completa. Angolo equivalente e conversione derivata dai lumen ipotizzati non sono misure. L’accordo nel punto di taratura non verifica le altre posizioni.</p>
+          <h3>Dose giornaliera</h3>
+          <p>L’integrale giornaliero di luce (DLI) in mol m⁻² giorno⁻¹ vale PPFD × ore × 0,0036 per luce costante. Le fasce botaniche sono orientative. La quota proposta cerca in asse entrambe le fasce a passi di 0,5 cm. Per il profilo personalizzato usa solo la PPFD. Nessuna previsione di crescita o scottature.</p>
         </div>
 
         <div id="theory-content-en" style="display: none;">
-          <p>
-            This simulator formalizes the physical model to estimate the photosynthetic photon flux density
-            (<strong>PPFD</strong>) delivered by commercial LED sources, mapping electrical energy into photons absorbed
-            by houseplant leaf tissue.
-          </p>
-
-          <h3>1. Electro-Optical Transformation (From Watts to Lumens)</h3>
-          <p>
-            From the real active electrical power $P_{el}$ (W), the total emitted luminous flux $\Phi_v$ (Lumens, lm) is computed
-            via the real luminous efficacy $\eta_v$ (lm/W):
-          </p>
-          <p>$$\Phi_v = P_{el} \cdot \eta_v$$</p>
-          <p>
-            For commercial SMD 2835 chips with an opaque diffuser, $\eta_v \approx 100 \text{ lm/W}$. For $P_{el} = 35\text{ W}$,
-            $\Phi_v \approx 3500\text{ lm}$.
-          </p>
-
-          <h3>2. Spatial Propagation, Lambert's Law &amp; Beam Geometry</h3>
-          <p>
-            Lamps exhibit directional emission within a beam angle $\theta$. The solid angle $\Omega$
-            subtended by a cone with half-angle $\theta/2$ is:
-          </p>
-          <p>$$\Omega = 2\pi \left(1 - \cos\frac{\theta}{2}\right) \text{ sr}$$</p>
-
-          <p><strong>Why is 120° the natural emission angle of flat LED chips?</strong></p>
-          <p>
-            An uncollimated planar LED (SMD) naturally radiates as an ideal <strong>Lambertian emitter</strong>:
-            $I(\alpha) = I_0 \cos(\alpha)$, where $\alpha$ is the zenith angle. The half-intensity angle
-            satisfies $\cos(\alpha_{1/2}) = 0.5 \implies \alpha_{1/2} = 60^\circ$.
-            The full width at half maximum (FWHM) is therefore $2 \times 60^\circ = \mathbf{120^\circ}$.
-          </p>
-          <p>
-            Integrating this Lambertian beam across the entire forward hemisphere ($2\pi$ steradians):
-            $$\Phi_v = \int_0^{\pi/2} 2\pi I_0 \cos\alpha \sin\alpha \, d\alpha = \pi I_0 \implies I_0 = \frac{\Phi_v}{\pi}$$
-            Setting $\theta = 120^\circ$ into the conical formula gives $\Omega(120^\circ) = 2\pi(1 - 0.5) = \mathbf{\pi \approx 3.1416\text{ sr}}$.
-            Thus, for a diffuse 120° bulb, $\Omega = \pi$ represents the complete forward hemisphere:
-            <strong>there is no dispersion lost outside the forward half-space</strong>, and the pure first-principles model is remarkably exact ($I_v \approx 1114\text{ cd}$ for 3500 lm).
-          </p>
-
-          <p><strong>The unified formula with optical beam confinement:</strong></p>
-          <p>
-            When secondary optics or reflectors are used (angles $\le 60^\circ$), only a fraction $\eta_{\text{opt}}$ of the total flux
-            is captured into the nominal FWHM cone, while the rest spills into the wide field angle. The true on-axis intensity is:
-          </p>
-          <p>$$I_v = \frac{\Phi_v \cdot \eta_{\text{opt}}}{\Omega}$$</p>
-          <p>
-            Applying the inverse square law at distance $d$ (meters), the illuminance $E_v$ (Lux, lm/m²) on an orthogonal surface is:
-          </p>
-          <p>$$E_v(d) = \frac{I_v}{d^2}$$</p>
-          <p>
-            For a horizontal leaf or sensor at vertical distance $z$ with lateral offset $r$ ($d = \sqrt{z^2+r^2}$ and incidence angle $\alpha = \arctan(r/z)$),
-            the receiving surface intercepts light with the geometric projection factor $\cos\alpha$ (receiver Lambert's cosine law):
-          </p>
-          <p>$$E_{v,\text{horiz}}(z, r) = \frac{I_v \cdot \cos\alpha}{d^2} = \frac{I_v \cdot z}{(z^2 + r^2)^{3/2}}$$</p>
-          <p>
-            <em>Theoretical note:</em> In this conical analytical model, $I_v$ represents the effective beam intensity within the useful cone (with continuous cutoff at the FWHM edge). For an uncollimated pure planar Lambertian emitter (120°), the source itself radiates with $I(\alpha) = I_0 \cos\alpha$, yielding the classical horizontal fourth-power cosine decay $E \propto \cos^4\alpha / z^2$. On-axis ($r = 0, \alpha = 0$), both formulations converge to the identical exact value.
-          </p>
-
-          <h3>3. Spectral Transduction (From Lux to PPFD and DLI)</h3>
-          <p>
-            Lux values are weighted by the human eye sensitivity curve $V(\lambda)$ (peaking at 555 nm), whereas plants
-            absorb photons across the PAR photosynthetic waveband (400–700 nm).
-            For white LEDs with YAG phosphors (4500K), the empirical conversion ratio is:
-          </p>
-          <p>$$K_{conv} = \frac{\text{PPFD}}{E_v} \approx 0.0150 \, \frac{\mu\text{mol m}^{-2}\text{s}^{-1}}{\text{Lux}}$$</p>
-          <p>
-            At $d = 0.30\text{ m}$ (30 cm), $E_v \approx 12377\text{ Lux} \implies \text{PPFD} \approx 185.6\,\mu\text{mol m}^{-2}\text{s}^{-1}$.
-          </p>
-          <p>
-            The <strong>DLI (Daily Light Integral)</strong>, the cumulative daily dose of photosynthetic photons, is:
-          </p>
-          <p>$$\text{DLI} = \text{PPFD} \cdot (\text{hours} \times 3600) \cdot 10^{-6} \approx \text{PPFD} \cdot \text{hours} \cdot 0.0036 \, [\text{mol m}^{-2}\text{day}^{-1}]$$</p>
-
-          <h3>4. Practical Constraints, Optical Lenses &amp; Case Study (Sansi 36W)</h3>
-          <ul>
-            <li><strong>InGaN Diode + YAG Phosphors:</strong> standard white LEDs emit broad green/yellow energy. Dedicated grow LEDs featuring 660 nm deep red achieve $K_{conv} \approx 0.0185 - 0.0210$.</li>
-            <li><strong>The FWHM (Full Width at Half Maximum) Pitfall:</strong> in lighting datasheets, a 60° beam angle does not mean a strict step-function (top-hat) cone. At $\pm 30^\circ$, intensity drops to 50%, with significant spill light radiating up to 120°. In real secondary lenses, only <strong>40%–45% of the total photon flux</strong> is confined within the 60° cone.</li>
-            <li><strong>Why does the Sansi 36W measure 268 µmol/s/m² instead of ~700 µmol/s/m²?</strong>
-              Dividing the bulb's entire flux by the solid angle $\Omega_{60^\circ} \approx 0.84\text{ sr}$ overestimates by ~2.6x. In actual darkroom measurements:
-              <ul>
-                <li>At 1 ft ($d = 30.5\text{ cm}$), the illuminated circle has area $A = \pi (d \cdot \tan 30^\circ)^2 \approx 0.10\text{ m}^2$.</li>
-                <li>The captured photon flux on this disk is $\Phi_{\text{cone}} = 268\,\mu\text{mol/m}^2/\text{s} \times 0.10\text{ m}^2 \approx 26.8\,\mu\text{mol/s}$.</li>
-                <li>Since the total photon flux of the Sansi 36W is ~65.6 µmol/s, the real optical confinement efficiency is:
-                $$\eta_{\text{opt}} = \frac{26.8\,\mu\text{mol/s}}{65.6\,\mu\text{mol/s}} \approx 41\%$$
-                </li>
-                <li>Furthermore, the 120° competitor bulb ("Other PPFD") measures <strong>192 µmol/s/m²</strong>, perfectly validating the first-principles model for diffuse lamps (which predicted 185.6 µmol)!</li>
-              </ul>
-            </li>
-            <li><strong>Selecting $\eta_{\text{opt}}$ for Any Luminaire Configuration:</strong>
-              <ul>
-                <li><strong>$\eta_{\text{opt}} \approx 95\% - 100\%$ (Diffuse 120° Lights):</strong> standard frosted E27 LED bulbs, linear LED strips, and horticultural Quantum Boards (e.g. Samsung LM301H). They emit naturally into the full forward hemisphere without secondary optics and require no correction (pure first-principles error &lt; 5%).</li>
-                <li><strong>$\eta_{\text{opt}} \approx 60\% - 70\%$ (Spotlights with Parabolic Reflector, ~38°):</strong> GU10 or PAR38 bulbs with faceted specular reflectors, focusing most light forward with moderate peripheral scatter.</li>
-                <li><strong>$\eta_{\text{opt}} \approx 40\% - 45\%$ (Secondary Lenses on Multi-LED Arrays, ~60°):</strong> fixtures like the Sansi 36W with individual plastic lenses over each diode, where the broad wide-angle spill halo accounts for over half the total emitted flux.</li>
-              </ul>
-            </li>
-          </ul>
-
-          <h3>5. Original Python Script</h3>
-          <pre class="code-block"><code>import numpy as np
-
-def calculate_photometrics(power_w=35.0, distance_m=0.3, efficacy_lm_w=100.0, 
-                         beam_angle_deg=120.0, lux_to_ppfd=0.015):
-    phi_v = power_w * efficacy_lm_w
-    theta_rad = np.radians(beam_angle_deg)
-    omega = 2 * np.pi * (1 - np.cos(theta_rad / 2))
-    i_v = phi_v / omega
-    lux = i_v / (distance_m ** 2)
-    ppfd = lux * lux_to_ppfd
-    return {'lux': lux, 'ppfd': ppfd, 'candela': i_v, 'lumen': phi_v}
-
-res_30 = calculate_photometrics(distance_m=0.3)
-print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></pre>
+          <h3>What is estimated?</h3>
+          <p>Photosynthetic photon flux density (PPFD) counts incident photons from 400 to 700 nm per unit area and time, not leaf absorption. Only direct light is included: no sunlight, reflections, shadows or canopy attenuation.</p>
+          <h3>Emission and geometry</h3>
+          <p>Electrical power times luminous efficacy gives lumens. The forward fraction $f$ applies to the whole forward hemisphere, not just the cone. The full angle $\theta$ is measured at half peak intensity. For one emitter with forward flux $\Phi$:</p>
+          <p>$$m=\frac{\ln(1/2)}{\ln\cos(\theta/2)},\quad I(\alpha)=\frac{(m+1)\Phi}{2\pi}\cos^m\alpha$$</p>
+          <p>Integrating over the hemisphere (2π steradians) recovers $\Phi$. At 120° this is Lambertian ($m=1$). The cone of solid angle $2\pi(1-\cos(\theta/2))$ then contains 75% of the flux. Its edge is not a cutoff. Cone, tint and particles are schematic; contours indicate PPFD in µmol m⁻² s⁻¹.</p>
+          <p>Illuminance at distance $d$ is $E=I(\alpha)\max(0,\cos\beta)/d^2$ for incidence angle β. On a horizontal plane $\cos\beta=z/d$. In center-facing mode the sensor points at the source center at each map location. Drag along the central horizontal cross-section.</p>
+          <p>Use the point approximation only far from the source relative to its luminous dimensions. Panel and strip are illustrative, not measured: 12 × 12 and 24 × 1 equal emitters on a 2.5 cm pitch. Contributions are summed. Axial intensity is a far-field quantity.</p>
+          <h3>Spectrum and calibration</h3>
+          <p>The conversion $\mathrm{PPFD}=K E$ assumes a direction-independent spectrum. White and grow light factors are examples: color temperature alone does not determine them.</p>
+          <p>SANSI uses catalog photosynthetic photon flux (PPF, µmol/s) and a single lobe fitted to PPFD at 30.48 cm, assumed on axis. PAR20 10 W: 16.8 and 97.91; BR30 36 W: 65.6 and 265.58. All flux is assumed forward. Effective angle and conversion based on assumed lumens are not measured. Matching the calibration point does not validate other locations.</p>
+          <h3>Daily dose</h3>
+          <p>Daily light integral (DLI) in mol m⁻² day⁻¹ equals PPFD × hours × 0.0036 for constant light. Plant bands are illustrative. Suggested on-axis heights meet both bands at 0.5 cm increments, or PPFD alone for custom targets. This does not predict growth or leaf damage.</p>
         </div>
+      </div>
     </div>
 
     <!-- Main Logic Script -->
+    <script src="physics.js"></script>
     <script>
       (function () {
         // --- State Definition ---
         const state = {
-          powerW: 35.0,
-          efficacyLmW: 100.0,
-          beamAngleDeg: 120.0,
-          optConfinement: 1.0, // 1.0 for ideal top-hat cone, 0.41 for Sansi 60° FWHM optical lens
-          targetZCm: 30.0, // vertical distance in cm
-          targetRCm: 0.0,  // horizontal offset in cm
-          kConv: 0.0150,   // Lux to PPFD
+          ...Lighting.presets.doc35,
+          targetRCm: 0,
           photoperiodH: 12.0,
           planeMode: 'horiz', // 'horiz' or 'normal'
           viewMode: 'cone',   // 'cone', 'heatmap', 'chart'
@@ -1505,140 +1411,105 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           showIsophotes: true,
           showGuides: true,
           plantId: 'monstera',
-          // Calculated outputs
-          lumen: 3500,
-          omega: Math.PI,
-          candela: 1114.08,
-          distanceM: 0.3,
-          zenithAngleRad: 0.0,
-          lux: 12377,
-          ppfd: 185.6,
-          dli: 8.02,
-          costPerMonth: 3.53,
-          kwhPerMonth: 12.6,
         };
 
         // --- Plant Database ---
         const plantDB = {
           monstera: {
             name: "Monstera deliciosa",
-            minPPFD: 80,
             optMinPPFD: 120,
             optMaxPPFD: 250,
-            maxPPFD: 350,
-            dliTarget: "6 - 12 mol m⁻² d⁻¹",
-            info: "Aroide tropicale: ama luce filtrata brillante senza sole diretto cocente.",
-            infoEn: "Tropical aroid: thrives in bright filtered light; promotes deep leaf fenestrations."
+            dliTarget: [6, 12],
+            info: "Per una Monstera confronta la luce sulle foglie più alte con quella alla base. La chioma può fare ombra.",
+            infoEn: "For a Monstera, compare the light at the top and base. Upper leaves can shade lower ones."
           },
           pothos: {
             name: "Epipremnum aureum (Pothos)",
-            minPPFD: 40,
             optMinPPFD: 70,
             optMaxPPFD: 160,
-            maxPPFD: 220,
-            dliTarget: "4 - 8 mol m⁻² d⁻¹",
-            info: "Tollera poca luce, ma per screziature dorate intense richiede 100-150 µmol m⁻² s⁻¹.",
-            infoEn: "Tolerates low light, but requires 100-150 µmol m⁻² s⁻¹ to maintain rich golden variegation."
+            dliTarget: [4, 8],
+            info: "Per un Pothos ricadente verifica anche la luce sui tralci più lontani. La variegatura dipende anche dalla cultivar.",
+            infoEn: "For trailing pothos, check the most distant vines too. Variegation also depends on the cultivar."
           },
           philodendron: {
             name: "Philodendron (Birkin, Micans, etc.)",
-            minPPFD: 60,
             optMinPPFD: 90,
             optMaxPPFD: 180,
-            maxPPFD: 260,
-            dliTarget: "5 - 9 mol m⁻² d⁻¹",
-            info: "Fogliame decorativo sottobosco, eccellente sotto spettri neutri 4500K.",
-            infoEn: "Understory ornamental foliage; responds ideally to neutral 4500K white spectra."
+            dliTarget: [5, 9],
+            info: "I filodendri variano per specie e cultivar. Il colore della lampada da solo non indica quanta luce ricevono.",
+            infoEn: "Philodendrons vary by species and cultivar. Lamp color alone does not determine the light they receive."
           },
           strelitzia: {
             name: "Strelitzia (Uccello del Paradiso)",
-            minPPFD: 150,
             optMinPPFD: 250,
             optMaxPPFD: 550,
-            maxPPFD: 750,
-            dliTarget: "12 - 20 mol m⁻² d⁻¹",
-            info: "Ama luce molto intensa e pieno sole: richiede PPFD elevati per foglie erette a spatola ed evitare steli cadenti.",
-            infoEn: "Sun-loving species: requires high PPFD for sturdy upright paddle leaves and compact petioles."
+            dliTarget: [12, 20],
+            info: "La Strelitzia ha foglie ampie. Confronta il centro e i bordi della chioma prima di scegliere la quota.",
+            infoEn: "Strelitzia has broad leaves. Compare the center and edges of the canopy before choosing a height."
           },
           anthurium: {
             name: "Anthurium (andraeanum / clarinervium)",
-            minPPFD: 60,
             optMinPPFD: 90,
             optMaxPPFD: 200,
-            maxPPFD: 280,
-            dliTarget: "5 - 10 mol m⁻² d⁻¹",
-            info: "Aroide tropicale: ama luce filtrata brillante senza sole diretto; ideale per foglie vellutate e brattee fiorite.",
-            infoEn: "Epiphytic aroid: prefers bright indirect light for velvety foliage and continuous spathe blooming."
+            dliTarget: [5, 10],
+            info: "Per Anthurium da foglia e da fiore le esigenze possono differire. Usa questa fascia come riferimento iniziale.",
+            infoEn: "Foliage and flowering anthuriums may have different needs. Use this band as a starting point."
           },
           begonia: {
             name: "Begonia (maculata / rex)",
-            minPPFD: 50,
             optMinPPFD: 80,
             optMaxPPFD: 180,
-            maxPPFD: 250,
-            dliTarget: "4 - 8 mol m⁻² d⁻¹",
-            info: "Sottobosco tropicale: richiede luce diffusa e moderata per preservare puntini argentati e colori senza bruciature.",
-            infoEn: "Tropical understory: needs moderate diffuse light to preserve silver polka dots without leaf scorch."
+            dliTarget: [4, 8],
+            info: "Per le begonie controlla se il fascio concentra la luce su poche foglie. La fascia non predice danni.",
+            infoEn: "For begonias, check whether light is concentrated on a few leaves. The band does not predict damage."
           },
           ficus: {
             name: "Ficus elastica / lyrata",
-            minPPFD: 140,
             optMinPPFD: 200,
             optMaxPPFD: 420,
-            maxPPFD: 550,
-            dliTarget: "10 - 18 mol m⁻² d⁻¹",
-            info: "Albero da interno con alto fabbisogno: se < 150 µmol m⁻² s⁻¹ rischia la perdita fogliare basale.",
-            infoEn: "High-demand indoor tree: below 150 µmol m⁻² s⁻¹ it risks lower leaf drop and leggy growth."
+            dliTarget: [10, 18],
+            info: "Per un Ficus alto valuta più quote. La perdita di foglie non si può dedurre da una singola lettura.",
+            infoEn: "For a tall Ficus, check several heights. A single light reading cannot predict leaf loss."
           },
           calathea: {
             name: "Calathea / Maranta",
-            minPPFD: 35,
             optMinPPFD: 60,
             optMaxPPFD: 110,
-            maxPPFD: 150,
-            dliTarget: "3 - 5 mol m⁻² d⁻¹",
-            info: "Foglie sottili ad alto rischio scottatura: mantenere PPFD moderato e diffuso.",
-            infoEn: "Delicate shade foliage prone to curling and bleaching: keep PPFD gentle and diffuse."
+            dliTarget: [3, 5],
+            info: "Per Calathea e Maranta considera anche la luce della finestra, non inclusa nella stima.",
+            infoEn: "For Calathea and Maranta, consider window light as well. It is not included in the estimate."
           },
           sansevieria: {
             name: "Sansevieria / Zamioculcas",
-            minPPFD: 25,
             optMinPPFD: 45,
             optMaxPPFD: 100,
-            maxPPFD: 180,
-            dliTarget: "2 - 5 mol m⁻² d⁻¹",
-            info: "Sopravvive con pochissima luce; cresce attivamente tra 60 e 100 µmol m⁻² s⁻¹.",
-            infoEn: "Tolerates deep shade, but grows actively between 60 and 100 µmol m⁻² s⁻¹."
+            dliTarget: [2, 5],
+            info: "Sansevieria e Zamioculcas condividono qui un esempio di luce ridotta, non una soglia di sopravvivenza.",
+            infoEn: "Snake plants and ZZ plants share a low-light example here, not a survival threshold."
           },
           succulents: {
             name: "Succulente / Piante Grasse / Cacti",
-            minPPFD: 250,
             optMinPPFD: 350,
             optMaxPPFD: 650,
-            maxPPFD: 900,
-            dliTarget: "14 - 25 mol m⁻² d⁻¹",
-            info: "Origine desertica: richiede altissima intensità luminosa per evitare l'eziolatura.",
-            infoEn: "Arid origin: demands very high photon flux density to prevent stretching (etiolation)."
+            dliTarget: [14, 25],
+            info: "Questo esempio è per succulente da luce intensa. Non tutte le succulente hanno le stesse esigenze.",
+            infoEn: "This example is for high-light succulents. Other succulents may need less light."
           },
           herbs: {
             name: "Erbe Aromatiche / Orto Indoor",
-            minPPFD: 180,
             optMinPPFD: 260,
             optMaxPPFD: 500,
-            maxPPFD: 700,
-            dliTarget: "12 - 22 mol m⁻² d⁻¹",
-            info: "Basilico, menta, peperoncini: richiedono 14-16 ore di illuminazione intensa.",
-            infoEn: "Culinary herbs & fruiting greens: thrive under 14-16 hours of intense daily light."
+            dliTarget: [12, 22],
+            info: "Basilico e menta possono richiedere dosi diverse. Scegli le ore in base alla specie e alla fase di crescita.",
+            infoEn: "Basil and mint may need different doses. Choose light hours for the species and growth stage."
           },
           custom: {
             name: "Target Personalizzato",
-            minPPFD: 60,
             optMinPPFD: 100,
             optMaxPPFD: 250,
-            maxPPFD: 400,
-            dliTarget: "6 - 12 mol m⁻² d⁻¹",
-            info: "Imposta manualmente l'intervallo PPFD ottimale desiderato per la tua pianta.",
-            infoEn: "Set your custom target optimal PPFD range manually below."
+            dliTarget: null,
+            info: "Imposta una fascia di PPFD. La dose giornaliera è calcolata senza assegnarle un obiettivo.",
+            infoEn: "Set a PPFD range. The daily dose is calculated without assuming a target."
           }
         };
 
@@ -1648,6 +1519,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         const stage = document.getElementById('stage');
 
         // Sliders & inputs
+        const sourceGeometry = document.getElementById('source-geometry');
         const sliderPower = document.getElementById('slider-power');
         const sliderEfficacy = document.getElementById('slider-efficacy');
         const sliderBeam = document.getElementById('slider-beam');
@@ -1689,12 +1561,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         const btnViewChart = document.getElementById('view-chart');
 
         // Presets
-        const presetDoc35 = document.getElementById('preset-doc35');
-        const presetSansi36 = document.getElementById('preset-sansi36');
-        const presetBulb15 = document.getElementById('preset-bulb15');
-        const presetSpot8 = document.getElementById('preset-spot8');
-        const presetBoard65 = document.getElementById('preset-board65');
-        const presetStrip20 = document.getElementById('preset-strip20');
+        const presetLampButtons = Array.from(document.querySelectorAll('#preset-lamps-grid button'));
 
         // Spectrum chips
         const spec3000k = document.getElementById('spec-3000k');
@@ -1736,52 +1603,22 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         const btnMobileOpt = document.getElementById('btn-mobile-opt');
         const lblMobileOpt = document.getElementById('lbl-mobile-opt');
 
-        // --- Core Physics Computation ---
+        // Reuse the same optical field while the sensor moves or the day length changes.
+        let light, fieldKey, shelf, contours;
         function recomputePhysics() {
-          // 1. Total Luminous Flux (Lumen)
-          state.lumen = state.powerW * state.efficacyLmW;
-
-          // 2. Solid Angle (Steradians)
-          const thetaRad = (state.beamAngleDeg * Math.PI) / 180.0;
-          state.omega = 2.0 * Math.PI * (1.0 - Math.cos(thetaRad / 2.0));
-
-          // 3. On-Axis Luminous Intensity (Candela) scaled by optical confinement ratio
-          state.candela = (state.lumen * state.optConfinement) / Math.max(state.omega, 1e-4);
-
-          // 4. Coordinates in meters
-          const zM = Math.max(state.targetZCm / 100.0, 0.02);
-          const rM = Math.abs(state.targetRCm / 100.0);
-          state.distanceM = Math.sqrt(zM * zM + rM * rM);
-          state.zenithAngleRad = Math.atan2(rM, zM);
-
-          // Check if target is inside the uniform beam
-          const halfBeamRad = thetaRad / 2.0;
-          let beamFactor = 1.0;
-          if (state.zenithAngleRad > halfBeamRad) {
-            // Smooth edge cutoff outside beam angle
-            const delta = state.zenithAngleRad - halfBeamRad;
-            beamFactor = Math.max(0.0, 1.0 - delta / (10.0 * Math.PI / 180.0));
-            beamFactor = Math.pow(beamFactor, 2.0); // smooth drop
+          const key = [state.powerW, state.efficacyLmW, state.beamAngleDeg, state.forward,
+                       state.kConv, state.geometry, state.planeMode].join(':');
+          if (key !== fieldKey) {
+            light = Lighting.model(state, state.planeMode === 'horiz' ? 'horizontal' : 'normal');
+            fieldKey = key;
+            contours = shelf = null;
+            initParticles();
           }
-
-          // 5. Illuminance (Lux)
-          const effectiveIntensity = state.candela * beamFactor;
-          const directLux = effectiveIntensity / Math.max(state.distanceM * state.distanceM, 1e-4);
-
-          if (state.planeMode === 'horiz') {
-            // Lambert's cosine law on horizontal plane: Ev = (Iv * cos(alpha)) / d^2 = (Iv * z) / d^3
-            const cosAlpha = Math.cos(state.zenithAngleRad);
-            state.lux = directLux * cosAlpha;
-          } else {
-            // Orthogonal directly facing the emitter
-            state.lux = directLux;
-          }
-
-          // 6. Spectral conversion to PPFD (µmol m⁻² s⁻¹)
-          state.ppfd = state.lux * state.kConv;
-
-          // 7. Daily Light Integral (mol m⁻² day⁻¹)
-          state.dli = (state.ppfd * state.photoperiodH * 3600.0) / 1e6;
+          state.lumen = light.lumen;
+          state.distanceM = Math.hypot(state.targetZCm, state.targetRCm) / 100;
+          state.lux = light.lux(state.targetZCm, state.targetRCm);
+          state.ppfd = light.ppfd(state.targetZCm, state.targetRCm);
+          state.dli = state.ppfd * state.photoperiodH * .0036;
 
           // 8. Power Consumption & Monthly Cost (@ 0.28 €/kWh)
           state.kwhPerMonth = (state.powerW * state.photoperiodH * 30.5) / 1000.0;
@@ -1790,63 +1627,72 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           updateUI();
         }
 
+        // Compare unrounded levels. Do not display a rounded boundary as a match.
+        function displayLevel(value, limits, digits) {
+          const text = value.toFixed(digits);
+          if (limits) {
+            const [low, high] = limits;
+            if (value < low && +text >= low) return `<${low}`;
+            if (value > high && +text <= high) return `>${high}`;
+          }
+          return value > 0 && +text === 0 ? `<${10 ** -digits}` : text;
+        }
+
         // --- UI Updates ---
         function updateUI() {
           const isIt = window.getPlaygroundLang ? window.getPlaygroundLang() === 'it' : document.documentElement.lang === 'it';
 
-          valPower.textContent = `${state.powerW.toFixed(0)} W`;
-          valEfficacy.textContent = `${state.efficacyLmW.toFixed(0)} lm/W`;
-          valBeam.textContent = `${state.beamAngleDeg.toFixed(0)}°`;
-          valOptEff.textContent = `${Math.round(state.optConfinement * 100)}%`;
-
-          if (optEffHint) {
-            if (state.optConfinement >= 0.88) {
-              optEffHint.style.color = '#4ade80';
-              optEffHint.textContent = isIt
-                ? '🌿 Emissione naturale Lambertiana (~100% nel semispazio per bulbi diffusi e quantum board a 120°)'
-                : '🌿 Natural Lambertian emission (~100% forward hemisphere for diffuse bulbs and 120° quantum boards)';
-            } else if (state.optConfinement <= 0.50) {
-              optEffHint.style.color = '#38bdf8';
-              optEffHint.textContent = isIt
-                ? '🔍 Lenti ottiche collimatrici (es. Sansi 36W 60°: ~41% nel cono FWHM, 59% disperso)'
-                : '🔍 Collimating optical lenses (e.g. Sansi 36W 60°: ~41% in FWHM cone, 59% spill)';
-            } else {
-              optEffHint.style.color = '#facc15';
-              optEffHint.textContent = isIt
-                ? '🎯 Riflettore direzionale / spot (es. GU10 38°: ~60-70% nel fascio concentrato)'
-                : '🎯 Directional reflector / spotlight (e.g. GU10 38°: ~60-70% in concentrated beam)';
-            }
-          }
-          valZ.textContent = `${state.targetZCm.toFixed(0)} cm`;
+          valPower.textContent = `${state.powerW} W`;
+          valEfficacy.textContent = `${state.efficacyLmW} lm/W`;
+          valBeam.textContent = `${+state.beamAngleDeg.toFixed(2)}°`;
+          valOptEff.textContent = `${Math.round(state.forward * 100)}%`;
+          sourceGeometry.setAttribute('aria-label', isIt ? 'Geometria sorgente' : 'Source geometry');
+          const layouts = isIt ? ['Punto · campo lontano', 'Pannello 30 × 30 cm · 12 × 12', 'Barra 60 cm · 24 elementi']
+                               : ['Point · far field', 'Panel 30 × 30 cm · 12 × 12', 'Strip 60 cm · 24 elements'];
+          Array.from(sourceGeometry.options).forEach((option, i) => { option.textContent = layouts[i]; });
+          highlightSaved();
+          const sansi = [Lighting.presets.sansi36, Lighting.presets.sansi10].some(sameLamp);
+          const note = sansi
+            ? (isIt ? 'SANSI: angolo stimato dal dato centrale a 30,48 cm. Lumen ipotizzati.' : 'SANSI: angle fitted at 30.48 cm on axis. Assumed lumens.')
+            : state.geometry === 'point'
+              ? (isIt ? 'Stima puntiforme: evita distanze vicine alle dimensioni della lampada.' : 'Point estimate: avoid distances comparable to the source size.')
+              : (isIt ? 'Griglia ipotetica con passo 2,5 cm. Angolo per singolo elemento.' : 'Illustrative array, 2.5 cm pitch. Angle per element.');
+          optEffHint.textContent = `${light.forwardPPF.toFixed(2)} µmol/s · ${note}`;
+          [spec3000k, spec4500k, specHorti].forEach((button, i) => {
+            button.classList.toggle('active', state.kConv === [.0155, .015, .0195][i]);
+          });
+          valZ.textContent = `${state.targetZCm} cm`;
           valR.textContent = `${state.targetRCm.toFixed(0)} cm`;
-          valKconv.textContent = state.kConv.toFixed(4);
+          valKconv.textContent = state.kConv.toFixed(6);
           valHours.textContent = `${state.photoperiodH.toFixed(1)} h`;
 
-          valPpfdBig.textContent = state.ppfd >= 100 ? state.ppfd.toFixed(1) : state.ppfd.toFixed(2);
-          valLeafDist.textContent = `z=${state.targetZCm.toFixed(0)}cm, r=${state.targetRCm.toFixed(0)}cm (d=${(state.distanceM * 100).toFixed(1)}cm)`;
+          const plant = plantDB[state.plantId] || plantDB.monstera;
+          state.ppfdText = displayLevel(state.ppfd, [plant.optMinPPFD, plant.optMaxPPFD], state.ppfd >= 100 ? 1 : 2);
+          state.dliText = displayLevel(state.dli, plant.dliTarget, 2);
+          valPpfdBig.textContent = state.ppfdText;
+          valLeafDist.textContent = `z=${state.targetZCm}cm, r=${state.targetRCm.toFixed(0)}cm (d=${+(state.distanceM * 100).toFixed(2)}cm)`;
 
           // Metrics cards
-          metricDli.textContent = `${state.dli.toFixed(1)} mol m⁻² d⁻¹`;
+          metricDli.textContent = `${state.dliText} mol m⁻² d⁻¹`;
           const localeStr = isIt ? 'it-IT' : 'en-US';
           metricLux.textContent = Math.round(state.lux).toLocaleString(localeStr);
           metricLumen.textContent = `${Math.round(state.lumen).toLocaleString(localeStr)} lm`;
-          metricCandela.textContent = `${Math.round(state.candela).toLocaleString(localeStr)} cd`;
-          metricOmega.textContent = `${state.omega.toFixed(2)} sr (${(state.omega / Math.PI).toFixed(2)}π)`;
-          metricCost.textContent = isIt ? `~${state.costPerMonth.toFixed(2)} €/m` : `~${state.costPerMonth.toFixed(2)} €/mo`;
+          metricCandela.textContent = `${Math.round(light.candela).toLocaleString(localeStr)} cd`;
+          metricOmega.textContent = `${light.omega.toFixed(2)} sr (${(light.omega / Math.PI).toFixed(2)}π)`;
+          metricCost.textContent = isIt ? `~${state.costPerMonth.toFixed(2)} €/mese` : `~${state.costPerMonth.toFixed(2)} €/mo`;
           metricKwh.textContent = isIt ? `${state.kwhPerMonth.toFixed(1)} kWh/mese` : `${state.kwhPerMonth.toFixed(1)} kWh/month`;
 
           // Plane mode text
           if (state.planeMode === 'horiz') {
             valPlaneMode.textContent = isIt ? "Orizzontale (Mensola)" : "Horizontal (Shelf)";
           } else {
-            valPlaneMode.textContent = isIt ? "Ortogonale Diretta" : "Direct Normal";
+            valPlaneMode.textContent = isIt ? "Verso il centro" : "Facing center";
           }
 
           // Plant status verdict & gauge
-          const plant = plantDB[state.plantId] || plantDB.monstera;
           gaugeTargetRange.textContent = `Target: ${plant.optMinPPFD} - ${plant.optMaxPPFD} µmol m⁻² s⁻¹`;
 
-          // Update Plant Botanical Info Card & Analytical Optimal Distance
+          // Update Plant Botanical Info Card & Suggested Height
           const plantInfoText = document.getElementById('plant-info-text');
           const plantDliTarget = document.getElementById('plant-dli-target');
           const plantZRange = document.getElementById('plant-z-range');
@@ -1859,59 +1705,55 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           if (customPpfdRow) {
             customPpfdRow.classList.toggle('visible', state.plantId === 'custom');
           }
-          if (plantDliTarget) {
-            plantDliTarget.textContent = `☀️ DLI Target: ${plant.dliTarget}`;
+          // Dose and intensity are separate comparisons, not predictions of growth.
+          const lo = plant.optMinPPFD, hi = plant.optMaxPPFD;
+          const dose = plant.dliTarget;
+          const words = isIt ? ['sotto', 'in fascia', 'sopra'] : ['below', 'in range', 'above'];
+          const colors = ['#38bdf8', '#4ade80', '#fb923c'];
+          const band = (value, min, max) => value < min ? 0 : value > max ? 2 : 1;
+          const intensityBand = band(state.ppfd, lo, hi);
+          const dailyBand = dose ? band(state.dli, ...dose) : null;
+          plantDliTarget.textContent = dose
+            ? `DLI ${words[dailyBand]} · ${dose.join('–')} mol m⁻² d⁻¹`
+            : (isIt ? 'DLI: nessun obiettivo giornaliero' : 'DLI: no daily target');
+          plantDliTarget.style.color = dose ? colors[dailyBand] : '';
+          const statusText = `PPFD ${words[intensityBand]}`;
+          const statusColor = colors[intensityBand];
+          const gaugePercent = state.ppfd < lo ? 25 * state.ppfd / lo
+            : state.ppfd <= hi ? 25 + 50 * (state.ppfd - lo) / (hi - lo)
+            : 75 + 25 * (state.ppfd / hi - 1);
+
+          // Search the selectable half-centimetre grid. Never clamp an impossible answer.
+          const factor = state.photoperiodH * .0036;
+          const low = dose ? Math.max(lo, dose[0] / factor) : lo;
+          const high = dose ? Math.min(hi, dose[1] / factor) : hi;
+          let bestError = Infinity;
+          const ranges = [];
+          state.zSweetSpotCm = null;
+          for (let z = 5; low <= high && z <= 120; z += .5) {
+            const value = light.ppfd(z);
+            if (value < low || value > high) continue;
+            const last = ranges[ranges.length - 1];
+            if (last && last[1] + .5 === z) last[1] = z;
+            else ranges.push([z,z]);
+            const error = Math.abs(value - (low + high) / 2);
+            if (error < bestError) {
+              bestError = error;
+              state.zSweetSpotCm = z;
+            }
           }
-
-          // Analytical optimal on-axis distance: PPFD(z) = (Iv * Kconv) / z^2 => z = sqrt((Iv * Kconv) / PPFD)
-          const fluxFactor = state.candela * state.kConv;
-          const zOptMinCm = Math.max(5, Math.min(120, Math.round(Math.sqrt(fluxFactor / Math.max(plant.optMaxPPFD, 1)) * 100)));
-          const zOptMaxCm = Math.max(5, Math.min(120, Math.round(Math.sqrt(fluxFactor / Math.max(plant.optMinPPFD, 1)) * 100)));
-          const midTargetPPFD = 0.5 * (plant.optMinPPFD + plant.optMaxPPFD);
-          const zSweetSpotCm = Math.max(5, Math.min(120, Math.round(Math.sqrt(fluxFactor / Math.max(midTargetPPFD, 1)) * 100)));
-          state.zSweetSpotCm = zSweetSpotCm;
-          state.zOptMinCm = zOptMinCm;
-          state.zOptMaxCm = zOptMaxCm;
-
-          if (plantZRange) {
-            plantZRange.textContent = isIt
-              ? `📏 Quota Ottimale: ${zOptMinCm} – ${zOptMaxCm} cm`
-              : `📏 Optimal Height: ${zOptMinCm} – ${zOptMaxCm} cm`;
-          }
-          if (lblAutoZ) {
-            lblAutoZ.textContent = isIt
-              ? `Posiziona a Distanza Ottimale (z = ${zSweetSpotCm} cm)`
-              : `Snap to Optimal Distance (z = ${zSweetSpotCm} cm)`;
-          }
-
-          let statusText = "";
-          let statusColor = "#4ade80";
-          let gaugePercent = 0;
-
-          if (state.ppfd < plant.minPPFD) {
-            statusText = isIt ? "❄️ Troppo Basso (Rischio Eziolatura / Deperimento)" : "❄️ Too Low (Etiolation / Decline Risk)";
-            statusColor = "#38bdf8";
-            gaugePercent = Math.min(22, (state.ppfd / plant.minPPFD) * 22);
-          } else if (state.ppfd < plant.optMinPPFD) {
-            statusText = isIt ? "🌱 Minimo Vitale (Mantenimento / Crescita Lenta)" : "🌱 Low / Maintenance (Slow Growth)";
-            statusColor = "#facc15";
-            gaugePercent = 25 + ((state.ppfd - plant.minPPFD) / (plant.optMinPPFD - plant.minPPFD)) * 12;
-          } else if (state.ppfd <= plant.optMaxPPFD) {
-            statusText = isIt ? "🌿 Crescita Vigorosa Ottimale" : "🌿 Optimal Vigorous Growth";
-            statusColor = "#4ade80";
-            const ratio = (state.ppfd - plant.optMinPPFD) / (plant.optMaxPPFD - plant.optMinPPFD);
-            gaugePercent = 38 + ratio * 36;
-          } else if (state.ppfd <= plant.maxPPFD) {
-            statusText = isIt ? "⚡ Molto Alto (Richiede Acqua & Fertilizzante)" : "⚡ High (Requires Water & Nutrients)";
-            statusColor = "#fb923c";
-            const ratio = (state.ppfd - plant.optMaxPPFD) / (plant.maxPPFD - plant.optMaxPPFD);
-            gaugePercent = 75 + ratio * 15;
-          } else {
-            statusText = isIt ? "🔥 Eccessivo (Rischio Bruciature & Fotoinibizione)" : "🔥 Excessive (Risk of Scorch & Photoinhibition)";
-            statusColor = "#f87171";
-            gaugePercent = Math.min(98, 90 + ((state.ppfd - plant.maxPPFD) / plant.maxPPFD) * 10);
-          }
-
+          const zSweetSpotCm = state.zSweetSpotCm;
+          const unavailable = low > high
+            ? (isIt ? 'Fasce incompatibili: cambia le ore di luce' : 'Incompatible bands: change light hours')
+            : (isIt ? 'Nessuna quota in asse (5–120 cm, passo 0,5)' : 'No on-axis height (5–120 cm, step 0.5)');
+          plantZRange.textContent = ranges.length
+            ? (isIt ? 'In asse: ' : 'On axis: ') + ranges.map(([a,b]) => a === b ? a : `${a}–${b}`).join(', ') + ' cm'
+            : unavailable;
+          lblAutoZ.textContent = ranges.length
+            ? (isIt ? `Centra a z = ${zSweetSpotCm} cm` : `Center at z = ${zSweetSpotCm} cm`)
+            : (isIt ? 'Obiettivo non raggiungibile' : 'Target unreachable');
+          btnAutoZ.disabled = btnMobileOpt.disabled = !ranges.length;
+          btnAutoZ.title = btnMobileOpt.title = ranges.length ? lblAutoZ.textContent : unavailable;
           gaugeStatusText.textContent = statusText;
           gaugeStatusText.style.color = statusColor;
           gaugeMarker.style.left = `${Math.max(2, Math.min(98, gaugePercent))}%`;
@@ -1920,18 +1762,18 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
           // Update Mobile Live Mini-HUD Dock
           if (mobileMiniPpfd) {
-            mobileMiniPpfd.textContent = state.ppfd >= 100 ? state.ppfd.toFixed(1) : state.ppfd.toFixed(2);
+            mobileMiniPpfd.textContent = state.ppfdText;
           }
           if (mobileMiniStatus) {
-            let shortStatus = statusText.split('(')[0].trim();
-            mobileMiniStatus.textContent = shortStatus;
-            mobileMiniStatus.style.color = statusColor;
+            const arrows = ['↓', '✓', '↑'];
+            mobileMiniStatus.textContent = `PPFD ${arrows[intensityBand]}` + (dose ? ` · DLI ${arrows[dailyBand]}` : '');
+            mobileMiniStatus.style.color = dose && dailyBand !== 1 ? colors[dailyBand] : statusColor;
           }
           if (mobileMiniSub) {
-            mobileMiniSub.textContent = `z=${state.targetZCm.toFixed(0)}cm · r=${state.targetRCm.toFixed(0)}cm · DLI ${state.dli.toFixed(1)} mol`;
+            mobileMiniSub.textContent = `z=${state.targetZCm}cm · r=${state.targetRCm.toFixed(0)}cm · DLI ${state.dliText} mol m⁻² d⁻¹`;
           }
           if (lblMobileOpt) {
-            lblMobileOpt.textContent = `z=${zSweetSpotCm}cm`;
+            lblMobileOpt.textContent = zSweetSpotCm === null ? "—" : `z=${zSweetSpotCm}cm`;
           }
         }
 
@@ -1956,12 +1798,12 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           const mobile = isMobileView();
           const sheetOpen = mobile && hudPanel && hudPanel.classList.contains('open');
           const lampX = getStageCenterX();
-          const lampY = mobile ? (sheetOpen ? 92 : 112) : 65;
+          const lampY = mobile ? 133 : 116;
           const maxZCm = 120;
           const bottomReserved = mobile ? (sheetOpen ? height * 0.54 + 18 : 122) : 115;
           const availConeH = Math.max(120, height - lampY - bottomReserved);
-          const pixelsPerCm = Math.max(0.95, Math.min(availConeH / maxZCm, 4.2));
           const availW = mobile ? width * 0.88 : width - 420;
+          const pixelsPerCm = Math.max(0.95, Math.min(availConeH / maxZCm, availW / 120, 4.2));
           const shelfLengthPx = Math.min(availW * 0.92, 640);
           return { lampX, lampY, maxZCm, pixelsPerCm, availW, shelfLengthPx, mobile, sheetOpen };
         }
@@ -1970,13 +1812,13 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           const mobile = isMobileView();
           const sheetOpen = mobile && hudPanel && hudPanel.classList.contains('open');
           const centerX = getStageCenterX();
-          const topPad = mobile ? 96 : 40;
+          const topPad = mobile ? 96 : 74;
           const bottomPad = mobile ? (sheetOpen ? height * 0.54 + 24 : 118) : 60;
           const availH = Math.max(160, height - topPad - bottomPad);
           const centerY = topPad + availH * 0.5;
           const maxRadiusCm = 60;
           const availW = mobile ? width : width - 410;
-          const maxRadiusPx = Math.max(65, Math.min(availW * (mobile ? 0.36 : 0.42), availH * 0.38, 260));
+          const maxRadiusPx = Math.max(65, Math.min(availW * 0.43, availH * 0.5 - 58, 260));
           const pxPerCm = maxRadiusPx / maxRadiusCm;
           return { centerX, centerY, maxRadiusCm, maxRadiusPx, pxPerCm, mobile, sheetOpen };
         }
@@ -1985,7 +1827,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           const mobile = isMobileView();
           const sheetOpen = mobile && hudPanel && hudPanel.classList.contains('open');
           const plotX = mobile ? 42 : 435;
-          const plotY = mobile ? (sheetOpen ? 108 : 132) : 90;
+          const plotY = mobile ? 151 : 134;
           const plotW = mobile ? Math.max(200, width - plotX - 18) : Math.min(width - plotX - 40, 720);
           const bottomReserved = mobile ? (sheetOpen ? height * 0.54 + 34 : 138) : 90;
           const plotH = Math.max(120, height - plotY - bottomReserved);
@@ -2022,13 +1864,15 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         }
 
         function resetParticle(idx, initialProgress = 0) {
-          const halfBeamRad = (state.beamAngleDeg * Math.PI) / 360.0;
-          // Weighted towards center slightly
-          const angle = (Math.random() - 0.5) * 2.0 * halfBeamRad;
+          // Sample the normalized polar law, then project its azimuth onto this section.
+          const polar = Math.acos(Math.random() ** (1 / (light.m + 1)));
+          const angle = Math.atan(Math.tan(polar) * Math.cos(Math.random() * Math.PI * 2));
+          const nx = state.geometry === 'panel' ? 12 : state.geometry === 'strip' ? 24 : 1;
           const speed = 0.003 + Math.random() * 0.004;
 
           particles[idx] = {
-            angle: angle,
+            angle,
+            origin: (Math.floor(Math.random()*nx) - (nx-1)/2) * 2.5,
             distProgress: initialProgress,
             speed: speed,
             alpha: 0.1 + Math.random() * 0.7,
@@ -2036,7 +1880,6 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           };
         }
 
-        initParticles();
 
         // --- Interactive Dragging on Canvas (All 3 Views!) ---
         let isDragging = false;
@@ -2067,11 +1910,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           } else if (state.viewMode === 'heatmap') {
             const { centerX, centerY, pxPerCm } = getHeatmapLayout();
 
-            const dx = coords.x - centerX;
-            const dy = coords.y - centerY;
-            const radialDistCm = Math.hypot(dx, dy) / pxPerCm;
-            const sign = dx < 0 ? -1 : 1;
-            state.targetRCm = Math.round(Math.max(-60, Math.min(60, sign * radialDistCm)));
+            // Signed x along the central transect; extended sources are not radial.
+            state.targetRCm = Math.round(Math.max(-60, Math.min(60, (coords.x - centerX) / pxPerCm)));
             sliderR.value = state.targetRCm;
             recomputePhysics();
           } else if (state.viewMode === 'chart') {
@@ -2102,7 +1942,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             }
           } else if (state.viewMode === 'heatmap') {
             const { centerX, centerY, maxRadiusPx } = getHeatmapLayout();
-            if (Math.hypot(coords.x - centerX, coords.y - centerY) <= maxRadiusPx + 35) {
+            if (Math.max(Math.abs(coords.x - centerX), Math.abs(coords.y - centerY)) <= maxRadiusPx + 12) {
               isDragging = true;
               dragTarget = 'heatmap';
               applyInteractivePointer(coords);
@@ -2141,11 +1981,41 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         // --- Render Views ---
 
         // View 1: Studio 2D Cone & Plant
+        function sectionContours(maxZ) {
+          const levels = [400, 200, 100, 50].map(level => ({level, path: new Path2D()}));
+          let previous;
+          for (let z = 5; z <= maxZ; z++) {
+            const row = Array.from({length: 121}, (_, i) => light.ppfd(z, i - 60));
+            if (previous) {
+              for (let i = 1; i < row.length; i++) {
+                const x = i - 60;
+                const a = previous[i-1], b = previous[i], c = row[i], d = row[i-1];
+                for (const contour of levels) {
+                  const {level, path} = contour;
+                  if (level <= Math.min(a,b,c,d) || level > Math.max(a,b,c,d)) continue;
+                  const points = [];
+                  if ((a < level) !== (b < level)) points.push([x-1+(level-a)/(b-a), z-1]);
+                  if ((b < level) !== (c < level)) points.push([x, z-1+(level-b)/(c-b)]);
+                  if ((c < level) !== (d < level)) points.push([x-1+(level-d)/(c-d), z]);
+                  if ((d < level) !== (a < level)) points.push([x-1, z-1+(level-a)/(d-a)]);
+                  for (let j = 0; j < points.length; j += 2) {
+                    path.moveTo(...points[j]);
+                    path.lineTo(...points[j+1]);
+                    if (x >= 0 && x <= 15) contour.label = points[j];
+                  }
+                }
+              }
+            }
+            previous = row;
+          }
+          return levels;
+        }
         function renderConeView() {
           const { lampX, lampY, maxZCm, pixelsPerCm, shelfLengthPx, mobile } = getConeLayout();
 
           const thetaRad = (state.beamAngleDeg * Math.PI) / 180.0;
           const halfBeamRad = thetaRad / 2.0;
+          const halfSpan = (state.geometry === 'panel' ? 15 : state.geometry === 'strip' ? 30 : 0) * pixelsPerCm;
 
           // 1. Draw Distance Grid & Backdrop Guides
           ctx.save();
@@ -2161,7 +2031,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.stroke();
 
             if (state.showGuides) {
-              ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
+              ctx.fillStyle = "#94a3b8";
               ctx.font = "10px monospace";
               const rulerX = Math.max(6, lampX - shelfLengthPx * 0.5 - (mobile ? 30 : 38));
               ctx.fillText(`${z} cm`, rulerX, y + 3);
@@ -2170,13 +2040,14 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.restore();
 
           // 2. Draw Volumetric Light Cone
-          const maxConeRadius = Math.tan(halfBeamRad) * (maxZCm * pixelsPerCm);
+          const maxConeRadius = halfSpan + Math.tan(halfBeamRad) * (maxZCm * pixelsPerCm);
           const coneEndY = lampY + maxZCm * pixelsPerCm;
 
           ctx.save();
           // Create conical clip or polygon
           ctx.beginPath();
-          ctx.moveTo(lampX, lampY);
+          ctx.moveTo(lampX - halfSpan, lampY);
+          ctx.lineTo(lampX + halfSpan, lampY);
           ctx.lineTo(lampX + maxConeRadius, coneEndY);
           ctx.lineTo(lampX - maxConeRadius, coneEndY);
           ctx.closePath();
@@ -2217,9 +2088,9 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.setLineDash([5, 5]);
 
           ctx.beginPath();
-          ctx.moveTo(lampX, lampY);
+          ctx.moveTo(lampX + halfSpan, lampY);
           ctx.lineTo(lampX + maxConeRadius, coneEndY);
-          ctx.moveTo(lampX, lampY);
+          ctx.moveTo(lampX - halfSpan, lampY);
           ctx.lineTo(lampX - maxConeRadius, coneEndY);
           ctx.stroke();
           ctx.setLineDash([]);
@@ -2231,54 +2102,30 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.arc(lampX, lampY, 32, Math.PI / 2 - halfBeamRad, Math.PI / 2 + halfBeamRad);
           ctx.stroke();
 
-          ctx.fillStyle = "#86efac";
-          ctx.font = "bold 11px system-ui";
-          ctx.textAlign = "center";
-          ctx.fillText(`θ = ${state.beamAngleDeg}°`, lampX, lampY + 46);
           ctx.restore();
 
-          // 4. Iso-PPFD Field Contours (Toggleable)
+          // Interpolate level crossings on a 1 cm cross-section, cached per optical field.
           if (state.showIsophotes) {
+            if (!contours) contours = sectionContours(maxZCm);
             ctx.save();
-            const contourLevels = [400, 200, 100, 50];
-            contourLevels.forEach((level) => {
-              ctx.strokeStyle = level === 100 ? "rgba(74, 222, 128, 0.55)" : "rgba(255, 255, 255, 0.2)";
-              ctx.lineWidth = level === 100 ? 1.5 : 1;
-              ctx.setLineDash(level === 100 ? [] : [3, 4]);
-
-              ctx.beginPath();
-              let first = true;
-              const stepAngles = 40;
-              for (let i = 0; i <= stepAngles; i++) {
-                const a = -halfBeamRad + (i / stepAngles) * (2 * halfBeamRad);
-                // PPFD(d, a) = (Iv * cos(a)) / d^2 * Kconv = level
-                // => d = sqrt((Iv * cos(a) * Kconv) / level)
-                const cosA = state.planeMode === 'horiz' ? Math.cos(a) : 1.0;
-                const dM = Math.sqrt((state.candela * cosA * state.kConv) / level);
-                const dPx = dM * 100 * pixelsPerCm;
-                const px = lampX + Math.sin(a) * dPx;
-                const py = lampY + Math.cos(a) * dPx;
-
-                if (py <= coneEndY) {
-                  if (first) { ctx.moveTo(px, py); first = false; }
-                  else { ctx.lineTo(px, py); }
-                }
+            ctx.translate(lampX, lampY);
+            ctx.scale(pixelsPerCm, pixelsPerCm);
+            for (const {level, path, label} of contours) {
+              ctx.strokeStyle = level === 100 ? 'rgba(74,222,128,.7)' : 'rgba(255,255,255,.4)';
+              ctx.lineWidth = (level === 100 ? 1.5 : 1) / pixelsPerCm;
+              ctx.stroke(path);
+              // Do not put an isoline label on the sensor or plant illustration.
+              if (label && (Math.abs(label[0] - state.targetRCm) * pixelsPerCm > 46 ||
+                            Math.abs(label[1] - state.targetZCm) * pixelsPerCm > 42)) {
+                ctx.save();
+                ctx.translate(label[0], label[1]);
+                ctx.scale(1/pixelsPerCm, 1/pixelsPerCm);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px monospace';
+                ctx.fillText(`${level}`, 4, -3);
+                ctx.restore();
               }
-              ctx.stroke();
-
-              // Contour label on right edge
-              const rightA = halfBeamRad * 0.7;
-              const rightCos = state.planeMode === 'horiz' ? Math.cos(rightA) : 1.0;
-              const rightDM = Math.sqrt((state.candela * rightCos * state.kConv) / level);
-              const rightDPx = rightDM * 100 * pixelsPerCm;
-              const lblX = Math.min(width - (mobile ? 56 : 95), lampX + Math.sin(rightA) * rightDPx + 6);
-              const lblY = lampY + Math.cos(rightA) * rightDPx;
-              if (lblY < coneEndY - 15) {
-                ctx.fillStyle = level === 100 ? "#4ade80" : "rgba(255, 255, 255, 0.5)";
-                ctx.font = "9px monospace";
-                ctx.fillText(mobile ? `${level} µmol` : `${level} µmol m⁻² s⁻¹`, lblX, lblY + 3);
-              }
-            });
+            }
             ctx.restore();
           }
 
@@ -2292,10 +2139,10 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
               }
 
               const currentDistPx = p.distProgress * (maxZCm * pixelsPerCm);
-              const px = lampX + Math.sin(p.angle) * currentDistPx;
+              const px = lampX + p.origin * pixelsPerCm + Math.sin(p.angle) * currentDistPx;
               const py = lampY + Math.cos(p.angle) * currentDistPx;
 
-              // Opacity fades with inverse square
+              // Schematic fading, unrelated to the quantitative field
               const alpha = Math.max(0.08, (1.0 - p.distProgress * 0.7) * p.alpha);
 
               ctx.fillStyle = `rgba(${tintR}, ${tintG}, ${tintB}, ${alpha})`;
@@ -2308,53 +2155,60 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
           // 6. Draw LED Luminaire at the top
           ctx.save();
-          // Heatsink fins
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(lampX - 32, lampY - 28, 64, 16);
-          ctx.strokeStyle = "#475569";
-          ctx.lineWidth = 1;
-          for (let f = -28; f <= 28; f += 8) {
+          if (state.geometry !== 'point') {
+            const span = (state.geometry === 'panel' ? 30 : 60) * pixelsPerCm;
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(lampX - span/2, lampY - 12, span, 12);
+            ctx.fillStyle = '#fff7cc';
+            ctx.fillRect(lampX - span/2, lampY - 3, span, 3);
+          } else {
+            // Heatsink fins
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(lampX - 32, lampY - 28, 64, 16);
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 1;
+            for (let f = -28; f <= 28; f += 8) {
+              ctx.beginPath();
+              ctx.moveTo(lampX + f, lampY - 28);
+              ctx.lineTo(lampX + f, lampY - 14);
+              ctx.stroke();
+            }
+
+            // Lamp housing body
+            ctx.fillStyle = "#0f172a";
             ctx.beginPath();
-            ctx.moveTo(lampX + f, lampY - 28);
-            ctx.lineTo(lampX + f, lampY - 14);
+            ctx.moveTo(lampX - 35, lampY - 14);
+            ctx.lineTo(lampX + 35, lampY - 14);
+            ctx.lineTo(lampX + 24, lampY);
+            ctx.lineTo(lampX - 24, lampY);
+            ctx.closePath();
+            ctx.fill();
             ctx.stroke();
+
+            // Glowing Diode & Diffuser Dome
+            const domeGrad = ctx.createRadialGradient(lampX, lampY - 2, 2, lampX, lampY - 2, 20);
+            domeGrad.addColorStop(0, "#ffffff");
+            domeGrad.addColorStop(0.4, `rgb(${tintR}, ${tintG}, ${tintB})`);
+            domeGrad.addColorStop(1, "rgba(255, 255, 255, 0.1)");
+
+            ctx.fillStyle = domeGrad;
+            ctx.beginPath();
+            ctx.arc(lampX, lampY - 2, 16, 0, Math.PI);
+            ctx.fill();
+
+            // Outer glowing bloom around lamp
+            const bloomGrad = ctx.createRadialGradient(lampX, lampY, 5, lampX, lampY, 55);
+            bloomGrad.addColorStop(0, `rgba(${tintR}, ${tintG}, ${tintB}, 0.6)`);
+            bloomGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.fillStyle = bloomGrad;
+            ctx.beginPath();
+            ctx.arc(lampX, lampY, 55, 0, Math.PI * 2);
+            ctx.fill();
           }
-
-          // Lamp housing body
-          ctx.fillStyle = "#0f172a";
-          ctx.beginPath();
-          ctx.moveTo(lampX - 35, lampY - 14);
-          ctx.lineTo(lampX + 35, lampY - 14);
-          ctx.lineTo(lampX + 24, lampY);
-          ctx.lineTo(lampX - 24, lampY);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Glowing Diode & Diffuser Dome
-          const domeGrad = ctx.createRadialGradient(lampX, lampY - 2, 2, lampX, lampY - 2, 20);
-          domeGrad.addColorStop(0, "#ffffff");
-          domeGrad.addColorStop(0.4, `rgb(${tintR}, ${tintG}, ${tintB})`);
-          domeGrad.addColorStop(1, "rgba(255, 255, 255, 0.1)");
-
-          ctx.fillStyle = domeGrad;
-          ctx.beginPath();
-          ctx.arc(lampX, lampY - 2, 16, 0, Math.PI);
-          ctx.fill();
-
-          // Outer glowing bloom around lamp
-          const bloomGrad = ctx.createRadialGradient(lampX, lampY, 5, lampX, lampY, 55);
-          bloomGrad.addColorStop(0, `rgba(${tintR}, ${tintG}, ${tintB}, 0.6)`);
-          bloomGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-          ctx.fillStyle = bloomGrad;
-          ctx.beginPath();
-          ctx.arc(lampX, lampY, 55, 0, Math.PI * 2);
-          ctx.fill();
-
           ctx.fillStyle = "#94a3b8";
           ctx.font = "10px monospace";
           ctx.textAlign = "center";
-          ctx.fillText(`LED ${state.powerW}W (${state.lumen} lm)`, lampX, lampY - 34);
+          ctx.fillText(`${state.powerW} W · ${Math.round(state.lumen)} lm · θ = ${+state.beamAngleDeg.toFixed(2)}°`, lampX, lampY - 34);
           ctx.restore();
 
           // 7. Draw Plant & Shelf at Target Position
@@ -2381,13 +2235,6 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.lineTo(plantX, plantY);
             ctx.stroke();
 
-            // Distance text along ray
-            const midX = (lampX + plantX) * 0.5;
-            const midY = (lampY + plantY) * 0.5;
-            ctx.fillStyle = "#4ade80";
-            ctx.font = "bold 10px monospace";
-            ctx.textAlign = "center";
-            ctx.fillText(`d = ${(state.distanceM * 100).toFixed(1)} cm`, midX - 15, midY - 6);
             ctx.restore();
           }
 
@@ -2410,20 +2257,9 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.fillStyle = "#ea580c";
           ctx.fillRect(plantX - 20, plantY + 18, 40, 5);
 
-          // Plant Leaves with dynamic coloring based on PPFD
-          const plantInfo = plantDB[state.plantId] || plantDB.monstera;
-          let leafGreen = "#22c55e";
-          let leafHighlight = "#86efac";
-
-          if (state.ppfd < plantInfo.minPPFD) {
-            // Pale / cool tint when light starved
-            leafGreen = "#477a64";
-            leafHighlight = "#6ee7b7";
-          } else if (state.ppfd > plantInfo.maxPPFD) {
-            // Yellowish / scorching tip
-            leafGreen = "#eab308";
-            leafHighlight = "#fef08a";
-          }
+          // Leaf color is illustrative, not a model of plant health.
+          const leafGreen = "#22c55e";
+          const leafHighlight = "#86efac";
 
           if (state.plantId === 'strelitzia') {
             // Strelitzia: tall architectural petioles and upright paddle leaves
@@ -2504,7 +2340,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.stroke();
 
             // Heart-shaped red spathe bract
-            const spatheColor = (state.ppfd > plantInfo.maxPPFD) ? "#f87171" : ((state.ppfd < plantInfo.minPPFD) ? "#991b1b" : "#ef4444");
+            const spatheColor = "#ef4444";
             ctx.fillStyle = spatheColor;
             ctx.beginPath();
             ctx.ellipse(plantX, plantY - 20, 14, 12, 0, 0, Math.PI * 2);
@@ -2644,7 +2480,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           const localeStr = isIt ? 'it-IT' : 'en-US';
 
           if (mobile) {
-            const tagW = 192;
+            const tagW = Math.min(256, width - 16);
             const tagH = 44;
             const tagX = Math.max(8, Math.min(width - tagW - 8, plantX - tagW * 0.5));
             const maxTagY = height - (hudPanel && hudPanel.classList.contains('open') ? height * 0.54 + 55 : 158);
@@ -2661,13 +2497,13 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.fillStyle = "#4ade80";
             ctx.font = "bold 12px monospace";
             ctx.textAlign = "center";
-            ctx.fillText(`${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹ (${Math.round(state.lux)} lx)`, tagX + tagW * 0.5, tagY + 18);
+            ctx.fillText(`${state.ppfdText} µmol m⁻² s⁻¹ (${Math.round(state.lux)} lx)`, tagX + tagW * 0.5, tagY + 18, tagW - 16);
 
             ctx.fillStyle = "#94a3b8";
             ctx.font = "9.5px monospace";
-            ctx.fillText(`z=${state.targetZCm}cm · r=${state.targetRCm}cm · d=${(state.distanceM * 100).toFixed(1)}cm`, tagX + tagW * 0.5, tagY + 34);
+            ctx.fillText(`z=${state.targetZCm}cm · r=${state.targetRCm}cm · d=${+(state.distanceM * 100).toFixed(2)}cm`, tagX + tagW * 0.5, tagY + 34, tagW - 16);
           } else {
-            const tagW = 230;
+            const tagW = 248;
             const tagH = 64;
             let tagX = plantX + 50;
             let tagY = Math.max(15, plantY - 25);
@@ -2693,20 +2529,34 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.fillStyle = "#4ade80";
             ctx.font = "bold 13px monospace";
             ctx.textAlign = "left";
-            ctx.fillText(`${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹`, tagX + 10, tagY + 20);
+            ctx.fillText(`${state.ppfdText} µmol m⁻² s⁻¹`, tagX + 10, tagY + 20);
 
             ctx.fillStyle = "#cbd5e1";
             ctx.font = "10px system-ui";
-            ctx.fillText(`${Math.round(state.lux).toLocaleString(localeStr)} Lux | DLI: ${state.dli.toFixed(1)} mol m⁻² d⁻¹`, tagX + 10, tagY + 36);
+            ctx.fillText(`${Math.round(state.lux).toLocaleString(localeStr)} Lux | DLI: ${state.dliText} mol m⁻² d⁻¹`, tagX + 10, tagY + 36, tagW - 20);
 
             ctx.fillStyle = "#64748b";
             ctx.font = "9px monospace";
-            ctx.fillText(`z=${state.targetZCm}cm | r=${state.targetRCm}cm (d=${(state.distanceM * 100).toFixed(1)}cm)`, tagX + 10, tagY + 52);
+            ctx.fillText(`z=${state.targetZCm}cm | r=${state.targetRCm}cm (d=${+(state.distanceM * 100).toFixed(2)}cm)`, tagX + 10, tagY + 52, tagW - 20);
           }
           ctx.restore();
         }
 
-        // View 2: Top-down Heatmap View (Mensola)
+        // Pixel centers cover [-60, 60] cm along each axis. No radial assumption.
+        const palette = ['#1e3a8a', '#38bdf8', '#22c55e', '#eab308', '#ef4444'];
+        function shelfMap(z) {
+          const image = document.createElement('canvas');
+          image.width = image.height = 121;
+          const paint = image.getContext('2d');
+          for (let y = -60; y <= 60; y++) {
+            for (let x = -60; x <= 60; x++) {
+              const value = light.ppfd(z, x, y);
+              paint.fillStyle = palette[value < 50 ? 0 : value < 100 ? 1 : value < 250 ? 2 : value < 450 ? 3 : 4];
+              paint.fillRect(x+60, y+60, 1, 1);
+            }
+          }
+          return {z, image};
+        }
         function renderHeatmapView() {
           const isIt = window.getPlaygroundLang ? window.getPlaygroundLang() === 'it' : document.documentElement.lang === 'it';
           const { centerX, centerY, maxRadiusCm, maxRadiusPx, pxPerCm, mobile } = getHeatmapLayout();
@@ -2719,79 +2569,21 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.fillStyle = "#f1f5f9";
           ctx.font = mobile ? "bold 13px system-ui" : "bold 15px system-ui";
           ctx.textAlign = "center";
-          ctx.fillText(
-            mobile
-              ? (isIt ? `Mappa Radiale PPFD (z = ${state.targetZCm.toFixed(0)} cm)` : `Radial PPFD Heatmap (z = ${state.targetZCm.toFixed(0)} cm)`)
-              : (isIt ? `Mappa Radiale PPFD alla Quota z = ${state.targetZCm.toFixed(0)} cm` : `Radial PPFD Heatmap at Height z = ${state.targetZCm.toFixed(0)} cm`),
-            centerX,
-            centerY - maxRadiusPx - (mobile ? 22 : 30)
-          );
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = mobile ? "10px system-ui" : "11px system-ui";
-          const spotRadiusCm = state.targetZCm * Math.tan(((state.beamAngleDeg * Math.PI) / 180.0) / 2.0);
-          const spotAreaM2 = Math.PI * Math.pow(spotRadiusCm / 100.0, 2);
-          ctx.fillText(
-            mobile
-              ? (isIt ? `Mensola 120×120cm · Cono FWHM: Ø ${(spotRadiusCm * 2).toFixed(0)}cm (${spotAreaM2.toFixed(2)} m²)` : `120×120cm Shelf · FWHM Cone: Ø ${(spotRadiusCm * 2).toFixed(0)}cm (${spotAreaM2.toFixed(2)} m²)`)
-              : (isIt
-                  ? `Mensola 120×120 cm | Diametro Cono FWHM a z=${state.targetZCm.toFixed(0)}cm: Ø ${(spotRadiusCm * 2).toFixed(0)} cm (${spotAreaM2.toFixed(2)} m²)`
-                  : `120×120 cm Shelf | FWHM Cone Footprint at z=${state.targetZCm.toFixed(0)}cm: Ø ${(spotRadiusCm * 2).toFixed(0)} cm (${spotAreaM2.toFixed(2)} m²)`),
-            centerX,
-            centerY - maxRadiusPx - (mobile ? 8 : 14)
-          );
-
-          // Draw Concentric rings with PPFD colormap
-          const rings = 45;
-          const zM = Math.max(state.targetZCm / 100.0, 0.02);
-          const thetaRad = (state.beamAngleDeg * Math.PI) / 180.0;
-          const halfBeamRad = thetaRad / 2.0;
-
-          for (let i = rings; i >= 1; i--) {
-            const rCm = (i / rings) * maxRadiusCm;
-            const rM = rCm / 100.0;
-            const rPx = rCm * pxPerCm;
-
-            const dM = Math.sqrt(zM * zM + rM * rM);
-            const alpha = Math.atan2(rM, zM);
-
-            let beamFact = 1.0;
-            if (alpha > halfBeamRad) {
-              const delta = alpha - halfBeamRad;
-              beamFact = Math.max(0.0, Math.pow(1.0 - delta / (10 * Math.PI / 180), 2.0));
-            }
-
-            const directLux = (state.candela * beamFact) / (dM * dM);
-            const cosAlpha = state.planeMode === 'horiz' ? Math.cos(alpha) : 1.0;
-            const ringLux = directLux * cosAlpha;
-            const ringPPFD = ringLux * state.kConv;
-
-            // Colormap: blue (<50) -> cyan (50-100) -> green (100-250) -> yellow (250-400) -> red (>450)
-            let color = "rgba(30, 58, 138, 0.4)";
-            if (ringPPFD >= 450) {
-              color = `rgba(239, 68, 68, ${0.4 + Math.min(0.5, (ringPPFD - 450) / 400)})`;
-            } else if (ringPPFD >= 250) {
-              const t = (ringPPFD - 250) / 200;
-              color = `rgba(${Math.round(234 + t * 5)}, ${Math.round(179 - t * 111)}, 8, 0.65)`;
-            } else if (ringPPFD >= 100) {
-              const t = (ringPPFD - 100) / 150;
-              color = `rgba(${Math.round(34 + t * 200)}, ${Math.round(197 - t * 18)}, ${Math.round(94 - t * 86)}, 0.6)`;
-            } else if (ringPPFD >= 50) {
-              const t = (ringPPFD - 50) / 50;
-              color = `rgba(${Math.round(56 - t * 22)}, ${Math.round(189 + t * 8)}, ${Math.round(248 - t * 154)}, 0.45)`;
-            } else {
-              color = `rgba(15, 23, 42, 0.7)`;
-            }
-
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, rPx, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
+          ctx.fillText(`${isIt ? 'Mappa PPFD' : 'PPFD map'} · z = ${state.targetZCm} cm`,
+            centerX, centerY - maxRadiusPx - 46);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = mobile ? '10px system-ui' : '11px system-ui';
+          const plane = state.planeMode === 'horiz' ? (isIt ? 'orizzontale' : 'horizontal')
+            : (isIt ? 'rivolto al centro' : 'facing center');
+          ctx.fillText(`120 × 120 cm · ${plane} · µmol m⁻² s⁻¹`, centerX, centerY - maxRadiusPx - 29);
+          if (!shelf || shelf.z !== state.targetZCm) shelf = shelfMap(state.targetZCm);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(shelf.image, .5, .5, 120, 120, centerX - maxRadiusPx, centerY - maxRadiusPx,
+                        maxRadiusPx * 2, maxRadiusPx * 2);
           // Contour rings & Grid lines
           ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
           ctx.lineWidth = 1;
-          const labelStep = maxRadiusPx < 145 ? 20 : 10;
+          const labelStep = mobile || maxRadiusPx < 200 ? 20 : 10;
           for (let r = 10; r <= maxRadiusCm; r += 10) {
             const rPx = r * pxPerCm;
             ctx.beginPath();
@@ -2799,29 +2591,11 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.stroke();
 
             if (r % labelStep === 0) {
-              ctx.fillStyle = "rgba(148, 163, 184, 0.75)";
-              ctx.font = "9px monospace";
-              ctx.textAlign = "left";
-              ctx.fillText(`${r}cm`, centerX + rPx + 3, centerY + 3);
+              ctx.fillStyle = "#e2e8f0";
+              ctx.font = "11px monospace";
+              ctx.textAlign = "center";
+              ctx.fillText(`${r}cm`, centerX + rPx, centerY + maxRadiusPx + 14);
             }
-          }
-
-          // FWHM Beam Footprint Circle (if within shelf radius)
-          if (spotRadiusCm <= maxRadiusCm) {
-            const spotPx = spotRadiusCm * pxPerCm;
-            ctx.save();
-            ctx.strokeStyle = "rgba(74, 222, 128, 0.85)";
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([5, 4]);
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, spotPx, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.fillStyle = "#86efac";
-            ctx.font = "bold 9px monospace";
-            ctx.textAlign = "center";
-            ctx.fillText(`Cono FWHM (r=${spotRadiusCm.toFixed(0)}cm)`, centerX, centerY - spotPx - 5);
-            ctx.restore();
           }
 
           // Crosshair Axes
@@ -2843,40 +2617,19 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.lineWidth = 2;
           ctx.stroke();
 
-          // Label at plant marker (clamped horizontally on mobile)
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = mobile ? "bold 10px system-ui" : "bold 11px system-ui";
+          // Keep the full label visible even at the edge of the shelf.
+          ctx.font = "bold 11px system-ui";
           ctx.textAlign = "center";
-          const sensorHeatX = Math.max(85, Math.min(width - 85, centerX + targetRPx));
-          ctx.fillText(
-            mobile
-              ? `🌿 r=${state.targetRCm}cm: ${state.ppfd.toFixed(1)} µmol`
-              : (isIt ? `🌿 Sensore (r=${state.targetRCm}cm): ${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹` : `🌿 Sensor (r=${state.targetRCm}cm): ${state.ppfd.toFixed(1)} µmol m⁻² s⁻¹`),
-            sensorHeatX,
-            centerY - 14
-          );
-
-          // Center Bulb Footprint
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(centerX, centerY, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#4ade80";
-          ctx.font = "bold 10px monospace";
-          ctx.fillText(isIt ? "Centro (r=0)" : "Center (r=0)", centerX, centerY + 18);
+          const label = `r=${state.targetRCm}cm · ${state.ppfdText} µmol m⁻² s⁻¹`;
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillText(label, centerX, centerY - maxRadiusPx - 12, width - 16);
 
           // Color Scale Legend at Bottom of Heatmap
-          const legendItems = [
-            { color: "#1e3a8a", lbl: "<50" },
-            { color: "#38bdf8", lbl: "50–100" },
-            { color: "#22c55e", lbl: "100–250" },
-            { color: "#eab308", lbl: "250–450" },
-            { color: "#ef4444", lbl: ">450" }
-          ];
-          const legY = centerY + maxRadiusPx + (mobile ? 20 : 26);
-          const itemW = mobile ? Math.min(60, (width - 24) / 5) : 68;
+          const legendItems = ['<50','50–100','100–250','250–450','≥450'].map((lbl,i) => ({lbl, color:palette[i]}));
+          const legY = centerY + maxRadiusPx + 35;
+          const itemW = Math.min(72, (width - 16) / 5);
           const startX = centerX - (legendItems.length * itemW) * 0.5;
-          ctx.font = mobile ? "9px monospace" : "10px monospace";
+          ctx.font = "11px system-ui";
           ctx.textAlign = "left";
           legendItems.forEach((it, idx) => {
             const lx = startX + idx * itemW;
@@ -2889,7 +2642,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.restore();
         }
 
-        // View 3: Analytical Curve PPFD(d) View
+        // View 3: Analytical Curve PPFD(z) View
         function renderChartView() {
           const isIt = window.getPlaygroundLang ? window.getPlaygroundLang() === 'it' : document.documentElement.lang === 'it';
           const { plotX, plotY, plotW, plotH, maxDistCm, mobile } = getChartLayout();
@@ -2902,21 +2655,13 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.fillStyle = "#f1f5f9";
           ctx.font = mobile ? "bold 12px system-ui" : "bold 15px system-ui";
           ctx.textAlign = "left";
-          ctx.fillText(
-            mobile
-              ? (isIt ? "Curva Analitica PPFD(d) vs Distanza" : "Analytical PPFD(d) vs Distance Curve")
-              : (isIt ? "Decadimento del Flusso Fotonico Fotosintetico (PPFD) vs Distanza" : "Photosynthetic Photon Flux Density (PPFD) vs Distance"),
-            plotX,
-            plotY - (mobile ? 24 : 35)
-          );
+          ctx.fillText(isIt ? 'PPFD in funzione della quota z' : 'PPFD vs height z', plotX, plotY - (mobile ? 43 : 52));
           ctx.fillStyle = "#94a3b8";
           ctx.font = mobile ? "9.5px system-ui" : "11px system-ui";
           ctx.fillText(
-            mobile
-              ? `${state.powerW}W · ${state.efficacyLmW} lm/W · θ=${state.beamAngleDeg}° (${Math.abs(state.targetRCm) > 0 ? `r=${state.targetRCm}cm` : 'r=0'})`
-              : (isIt ? `Modello analitico first-principles (${state.powerW}W, ${state.efficacyLmW} lm/W, beam=${state.beamAngleDeg}°) — Curva in asse r = 0` : `First-principles analytical model (${state.powerW}W, ${state.efficacyLmW} lm/W, beam=${state.beamAngleDeg}°) — On-axis curve r = 0`),
+            `${state.powerW} W · θ=${+state.beamAngleDeg.toFixed(2)}° · ${isIt ? 'verde: in asse' : 'green: on axis'}${state.targetRCm ? ` · r=${state.targetRCm} cm` : ''}`,
             plotX,
-            plotY - (mobile ? 10 : 18)
+            plotY - (mobile ? 27 : 31), plotW
           );
 
           // Plot Background Box
@@ -2927,24 +2672,23 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.strokeRect(plotX, plotY, plotW, plotH);
 
           const plant = plantDB[state.plantId] || plantDB.monstera;
-          const maxPPFDScale = Math.max(450, plant.maxPPFD * 1.1, state.ppfd * 1.3);
+          const maxPPFDScale = Math.max(450, plant.optMaxPPFD * 1.4, state.ppfd * 1.3);
 
           // Dynamic Plant Zones Bands based on Selected Plant
           const yOptMin = plotY + plotH - Math.min(plotH, (plant.optMinPPFD / maxPPFDScale) * plotH);
           const yOptMax = plotY + plotH - Math.min(plotH, (plant.optMaxPPFD / maxPPFDScale) * plotH);
-          const yMax = plotY + plotH - Math.min(plotH, (plant.maxPPFD / maxPPFDScale) * plotH);
 
           // Low Zone (0 - optMin)
           ctx.fillStyle = "rgba(56, 189, 248, 0.07)";
           ctx.fillRect(plotX, yOptMin, plotW, plotY + plotH - yOptMin);
 
-          // Selected Plant Optimal Zone (optMin - optMax)
+          // Selected Plant Guide Band (optMin - optMax)
           ctx.fillStyle = "rgba(34, 197, 94, 0.15)";
           ctx.fillRect(plotX, yOptMax, plotW, yOptMin - yOptMax);
 
-          // High Zone (optMax - maxPPFD)
+          // Above the guide band, without assuming a damage threshold.
           ctx.fillStyle = "rgba(234, 179, 8, 0.08)";
-          ctx.fillRect(plotX, yMax, plotW, yOptMax - yMax);
+          ctx.fillRect(plotX, plotY, plotW, yOptMax - plotY);
 
           // Zone Labels on right
           ctx.font = mobile ? "9px system-ui" : "10px system-ui";
@@ -2952,10 +2696,10 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.fillStyle = "#4ade80";
           ctx.fillText(
             mobile
-              ? `🌿 Target: ${plant.optMinPPFD}–${plant.optMaxPPFD} µmol`
-              : (isIt ? `🌿 Fascia Ottimale (${plant.name}): ${plant.optMinPPFD} – ${plant.optMaxPPFD} µmol m⁻² s⁻¹` : `🌿 Optimal Band (${plant.name}): ${plant.optMinPPFD} – ${plant.optMaxPPFD} µmol m⁻² s⁻¹`),
+              ? `🌿 Target: ${plant.optMinPPFD}–${plant.optMaxPPFD} µmol m⁻² s⁻¹`
+              : (isIt ? `🌿 Fascia indicativa (${plant.name}): ${plant.optMinPPFD} – ${plant.optMaxPPFD} µmol m⁻² s⁻¹` : `🌿 Guide band (${plant.name}): ${plant.optMinPPFD} – ${plant.optMaxPPFD} µmol m⁻² s⁻¹`),
             plotX + plotW - 6,
-            Math.max(plotY + 12, yOptMax + 13)
+            Math.min(plotY + plotH - 6, Math.max(plotY + 12, yOptMax + 13)), plotW - 12
           );
 
           // Grid Lines
@@ -2963,7 +2707,8 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.setLineDash([4, 4]);
 
           // Y Axis ticks (PPFD)
-          for (let p = 50; p <= maxPPFDScale; p += 100) {
+          const tick = Math.max(100, Math.ceil(maxPPFDScale / 800) * 100);
+          for (let p = tick; p <= maxPPFDScale; p += tick) {
             const py = plotY + plotH - (p / maxPPFDScale) * plotH;
             ctx.beginPath();
             ctx.moveTo(plotX, py);
@@ -2987,61 +2732,47 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.fillStyle = "#64748b";
             ctx.font = "10px monospace";
             ctx.textAlign = "center";
-            ctx.fillText(`${d} cm`, px, plotY + plotH + 16);
+            ctx.fillText(`${d}`, px, plotY + plotH + 16);
           }
           ctx.setLineDash([]);
 
-          // Compute Curve Points: PPFD(d) = (Iv / (d/100)^2) * Kconv
+          // Clip the curve, not its values: no false plateau above the visible scale.
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(plotX, plotY, plotW, plotH);
+          ctx.clip();
           ctx.strokeStyle = "#22c55e";
           ctx.lineWidth = 3;
           ctx.beginPath();
 
-          const samples = 150;
+          const samples = (maxDistCm - 5) * 2;
           for (let i = 0; i <= samples; i++) {
-            const distCm = 8 + (i / samples) * (maxDistCm - 8);
-            const distM = distCm / 100.0;
-            const luxVal = state.candela / (distM * distM);
-            const ppfdVal = luxVal * state.kConv;
+            const distCm = 5 + i / 2;
+            const ppfdVal = light.ppfd(distCm);
 
             const px = plotX + (distCm / maxDistCm) * plotW;
-            const py = plotY + plotH - Math.min(plotH, (ppfdVal / maxPPFDScale) * plotH);
+            const py = plotY + plotH - (ppfdVal / maxPPFDScale) * plotH;
 
             if (i === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
           ctx.stroke();
 
-          // Highlight Notable Reference Points (30cm & 50cm from Python script)
-          const p30Lux = state.candela / (0.3 * 0.3);
-          const p30PPFD = p30Lux * state.kConv;
-          const x30 = plotX + (30 / maxDistCm) * plotW;
-          const y30 = plotY + plotH - (p30PPFD / maxPPFDScale) * plotH;
-
-          const p50Lux = state.candela / (0.5 * 0.5);
-          const p50PPFD = p50Lux * state.kConv;
-          const x50 = plotX + (50 / maxDistCm) * plotW;
-          const y50 = plotY + plotH - (p50PPFD / maxPPFDScale) * plotH;
-
-          // Dot at 30cm
-          ctx.fillStyle = "#ef4444";
-          ctx.beginPath();
-          ctx.arc(x30, y30, 4.5, 0, Math.PI * 2);
-          ctx.fill();
+          // Reference marks are samples of the model, not measured data.
           if (!mobile) {
-            ctx.fillStyle = "#f87171";
-            ctx.font = "bold 10px monospace";
-            ctx.textAlign = "left";
-            ctx.fillText(`30 cm: ${p30PPFD.toFixed(0)} µmol m⁻² s⁻¹`, x30 + 8, y30 - 4);
-          }
-
-          // Dot at 50cm
-          ctx.fillStyle = "#ef4444";
-          ctx.beginPath();
-          ctx.arc(x50, y50, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-          if (!mobile) {
-            ctx.fillStyle = "#f87171";
-            ctx.fillText(`50 cm: ${p50PPFD.toFixed(0)} µmol m⁻² s⁻¹`, x50 + 8, y50 - 4);
+            for (const z of [30, 50]) {
+              if (Math.abs(state.targetZCm - z) < 5) continue;
+              const value = light.ppfd(z);
+              const x = plotX + (z / maxDistCm) * plotW;
+              const y = plotY + plotH - (value / maxPPFDScale) * plotH;
+              ctx.fillStyle = "#cbd5e1";
+              ctx.beginPath();
+              ctx.arc(x, y, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.font = "10px monospace";
+              ctx.textAlign = "left";
+              ctx.fillText(`${z} cm: ${value.toFixed(1)}`, x + 7, y - 5);
+            }
           }
 
           // Highlight Current Target Plant Point
@@ -3050,8 +2781,6 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
           // If offset r > 0, draw the off-axis PPFD(z, r) curve and vertical connector to on-axis curve
           if (Math.abs(state.targetRCm) > 0) {
-            const rM = Math.abs(state.targetRCm) / 100.0;
-            const halfBeamRad = ((state.beamAngleDeg * Math.PI) / 180.0) / 2.0;
 
             ctx.save();
             ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
@@ -3059,29 +2788,17 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.setLineDash([6, 4]);
             ctx.beginPath();
             for (let i = 0; i <= samples; i++) {
-              const zCm = 8 + (i / samples) * (maxDistCm - 8);
-              const zM = zCm / 100.0;
-              const dM = Math.sqrt(zM * zM + rM * rM);
-              const alpha = Math.atan2(rM, zM);
-
-              let bFact = 1.0;
-              if (alpha > halfBeamRad) {
-                const delta = alpha - halfBeamRad;
-                bFact = Math.pow(Math.max(0.0, 1.0 - delta / (10.0 * Math.PI / 180.0)), 2.0);
-              }
-              const dirLux = (state.candela * bFact) / (dM * dM);
-              const cosA = state.planeMode === 'horiz' ? Math.cos(alpha) : 1.0;
-              const offPPFD = dirLux * cosA * state.kConv;
+              const zCm = 5 + i / 2;
+              const offPPFD = light.ppfd(zCm, state.targetRCm);
 
               const px = plotX + (zCm / maxDistCm) * plotW;
-              const py = plotY + plotH - Math.min(plotH, (offPPFD / maxPPFDScale) * plotH);
+              const py = plotY + plotH - (offPPFD / maxPPFDScale) * plotH;
               if (i === 0) ctx.moveTo(px, py);
               else ctx.lineTo(px, py);
             }
             ctx.stroke();
 
-            const onAxisLux = state.candela / Math.max((state.targetZCm / 100) * (state.targetZCm / 100), 1e-4);
-            const onAxisPPFD = onAxisLux * state.kConv;
+            const onAxisPPFD = light.ppfd(state.targetZCm);
             const onAxisY = plotY + plotH - Math.min(plotH, (onAxisPPFD / maxPPFDScale) * plotH);
 
             ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
@@ -3093,7 +2810,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             ctx.stroke();
             ctx.restore();
           }
-
+          ctx.restore();
           ctx.fillStyle = "#38bdf8";
           ctx.beginPath();
           ctx.arc(currX, currY, 7, 0, Math.PI * 2);
@@ -3105,23 +2822,22 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           ctx.fillStyle = "#e0f2fe";
           ctx.font = mobile ? "bold 10px system-ui" : "bold 11px system-ui";
           const lblSensor = Math.abs(state.targetRCm) > 0
-            ? (mobile ? `🌿 z=${state.targetZCm}cm, r=${state.targetRCm}cm: ${state.ppfd.toFixed(1)} µmol` : (isIt ? `🌿 Sensore (z=${state.targetZCm} cm, r=${state.targetRCm} cm): ${state.ppfd.toFixed(1)} µmol` : `🌿 Sensor (z=${state.targetZCm} cm, r=${state.targetRCm} cm): ${state.ppfd.toFixed(1)} µmol`))
-            : (mobile ? `🌿 z=${state.targetZCm}cm: ${state.ppfd.toFixed(1)} µmol` : (isIt ? `🌿 In Asse (${state.targetZCm} cm): ${state.ppfd.toFixed(1)} µmol` : `🌿 On-Axis (${state.targetZCm} cm): ${state.ppfd.toFixed(1)} µmol`));
-          const alignRight = currX > plotX + plotW * 0.52;
-          ctx.textAlign = alignRight ? "right" : "left";
-          ctx.fillText(lblSensor, alignRight ? currX - 10 : currX + 10, Math.max(plotY + 14, currY - 8));
+            ? (mobile ? `🌿 z=${state.targetZCm}cm, r=${state.targetRCm}cm: ${state.ppfdText} µmol m⁻² s⁻¹` : (isIt ? `🌿 Sensore (z=${state.targetZCm} cm, r=${state.targetRCm} cm): ${state.ppfdText} µmol m⁻² s⁻¹` : `🌿 Sensor (z=${state.targetZCm} cm, r=${state.targetRCm} cm): ${state.ppfdText} µmol m⁻² s⁻¹`))
+            : (mobile ? `🌿 z=${state.targetZCm}cm: ${state.ppfdText} µmol m⁻² s⁻¹` : (isIt ? `🌿 In Asse (${state.targetZCm} cm): ${state.ppfdText} µmol m⁻² s⁻¹` : `🌿 On-Axis (${state.targetZCm} cm): ${state.ppfdText} µmol m⁻² s⁻¹`));
+          ctx.textAlign = 'left';
+          ctx.fillText(lblSensor, plotX, plotY - 9, plotW);
 
           // Axis Labels
           ctx.fillStyle = "#94a3b8";
           ctx.font = mobile ? "10px system-ui" : "11px system-ui";
           ctx.textAlign = "center";
-          ctx.fillText(isIt ? "Distanza dalla Sorgente Luminosa (cm)" : "Distance from Light Source (cm)", plotX + plotW * 0.5, plotY + plotH + (mobile ? 28 : 34));
+          ctx.fillText(isIt ? "Quota verticale z (cm)" : "Height z (cm)", plotX + plotW * 0.5, plotY + plotH + (mobile ? 28 : 34));
 
           if (!mobile) {
             ctx.save();
             ctx.translate(plotX - 35, plotY + plotH * 0.5);
             ctx.rotate(-Math.PI / 2);
-            ctx.fillText(isIt ? "Flusso Fotonico PPFD (µmol m⁻² s⁻¹)" : "Photon Flux Density PPFD (µmol m⁻² s⁻¹)", 0, 0);
+            ctx.fillText(isIt ? "Densità di flusso PPFD (µmol m⁻² s⁻¹)" : "Photon Flux Density PPFD (µmol m⁻² s⁻¹)", 0, 0);
             ctx.restore();
           }
 
@@ -3144,6 +2860,11 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         }
 
         // --- Event Listeners & Controls Wiring ---
+        sourceGeometry.addEventListener('change', () => {
+          setActivePresetLamp(null);
+          state.geometry = sourceGeometry.value;
+          recomputePhysics();
+        });
         sliderPower.addEventListener('input', (e) => {
           setActivePresetLamp(null);
           state.powerW = parseFloat(e.target.value);
@@ -3164,7 +2885,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
         sliderOptEff.addEventListener('input', (e) => {
           setActivePresetLamp(null);
-          state.optConfinement = parseFloat(e.target.value) / 100.0;
+          state.forward = parseFloat(e.target.value) / 100.0;
           recomputePhysics();
         });
 
@@ -3204,22 +2925,15 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         }
 
         function updateCustomPlantTargets() {
-          if (!inputCustomMin || !inputCustomMax) return;
-          let minVal = Math.max(10, parseFloat(inputCustomMin.value) || 100);
-          let maxVal = Math.max(minVal + 20, parseFloat(inputCustomMax.value) || 350);
-          plantDB.custom.optMinPPFD = minVal;
-          plantDB.custom.optMaxPPFD = maxVal;
-          plantDB.custom.minPPFD = Math.max(10, Math.round(minVal * 0.65));
-          plantDB.custom.maxPPFD = Math.round(maxVal * 1.45);
-          const avgPPFD = 0.5 * (minVal + maxVal);
-          const dliMin = (minVal * 12 * 3600 / 1e6).toFixed(1);
-          const dliMax = (maxVal * 14 * 3600 / 1e6).toFixed(1);
-          plantDB.custom.dliTarget = `${dliMin} - ${dliMax} mol m⁻² d⁻¹`;
+          const plant = plantDB.custom;
+          const minVal = Math.min(1200, Math.max(10, Math.round(inputCustomMin.valueAsNumber || plant.optMinPPFD)));
+          const maxVal = Math.min(1500, Math.max(minVal + 10, Math.round(inputCustomMax.valueAsNumber || plant.optMaxPPFD)));
+          inputCustomMin.value = plant.optMinPPFD = minVal;
+          inputCustomMax.value = plant.optMaxPPFD = maxVal;
           recomputePhysics();
         }
-
-        if (inputCustomMin) inputCustomMin.addEventListener('input', updateCustomPlantTargets);
-        if (inputCustomMax) inputCustomMax.addEventListener('input', updateCustomPlantTargets);
+        inputCustomMin.addEventListener('change', updateCustomPlantTargets);
+        inputCustomMax.addEventListener('change', updateCustomPlantTargets);
 
         sliderKconv.addEventListener('input', (e) => {
           setActivePresetLamp(null);
@@ -3297,14 +3011,9 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
         specHorti.addEventListener('click', () => setSpectrum(0.0195, specHorti));
 
         // Preset Lamps Highlighting & Application
-        const presetLampButtons = [
-          presetDoc35,
-          presetSansi36,
-          presetBulb15,
-          presetSpot8,
-          presetBoard65,
-          presetStrip20
-        ];
+        function sameLamp(preset) {
+          return Object.keys(preset).every(k => k === 'targetZCm' || preset[k] === state[k]);
+        }
 
         function setActivePresetLamp(activeBtn) {
           presetLampButtons.forEach(btn => {
@@ -3315,69 +3024,225 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
           }
         }
 
-        function applyPreset(power, eff, beam, kconv, zCm, rCm, optConf = 1.0, activeBtn = null) {
-          setActivePresetLamp(activeBtn);
+        function syncControls() {
+          sliderPower.value = state.powerW;
+          sliderEfficacy.value = state.efficacyLmW;
+          sliderBeam.value = state.beamAngleDeg;
+          sliderOptEff.value = Math.round(state.forward * 100);
+          sliderKconv.value = state.kConv;
+          sliderZ.value = state.targetZCm;
+          sliderR.value = state.targetRCm;
+          sliderHours.value = state.photoperiodH;
+          sourceGeometry.value = state.geometry;
+          selectPlant.value = state.plantId;
+          btnPlaneNormal.classList.toggle('active', state.planeMode === 'normal');
+          btnPlaneHoriz.classList.toggle('active', state.planeMode === 'horiz');
+        }
 
-          state.powerW = power;
-          state.efficacyLmW = eff;
-          state.beamAngleDeg = beam;
-          state.kConv = kconv;
-          state.targetZCm = zCm;
-          state.targetRCm = rCm;
-          state.optConfinement = optConf;
+        presetLampButtons.forEach(button => {
+          button.addEventListener('click', () => {
+            setActivePresetLamp(button);
+            Object.assign(state, Lighting.presets[button.id.slice(7)], {targetRCm: 0});
+            syncControls();
+            recomputePhysics();
+          });
+        });
 
-          sliderPower.value = power;
-          sliderEfficacy.value = eff;
-          sliderBeam.value = beam;
-          sliderOptEff.value = Math.round(optConf * 100);
-          sliderKconv.value = kconv;
-          sliderZ.value = zCm;
-          sliderR.value = rCm;
+        // Personal presets store simulation inputs only. Never copy arbitrary saved keys into state.
+        const editor = document.getElementById('preset-editor');
+        const form = document.getElementById('preset-form');
+        const fields = form.elements;
+        const savedList = document.getElementById('saved-presets');
+        const deleteBtn = document.getElementById('delete-preset');
+        const confirmBtn = document.getElementById('confirm-delete');
+        const storageWarning = document.getElementById('storage-warning');
+        const storageKey = 'ppfd.user-presets.v1';
+        const numericControls = {
+          powerW: sliderPower, efficacyLmW: sliderEfficacy, beamAngleDeg: sliderBeam,
+          forward: sliderOptEff, kConv: sliderKconv, targetZCm: sliderZ, targetRCm: sliderR,
+          photoperiodH: sliderHours, cmin: inputCustomMin, cmax: inputCustomMax
+        };
+        const numericKeys = Object.keys(numericControls);
+        for (const [key, source] of Object.entries(numericControls)) {
+          const field = fields.namedItem(key);
+          field.min = source.min;
+          field.max = source.max;
+          field.step = source.step;
+          field.title = `${source.min} – ${source.max}`;
+        }
 
-          // Sync spectrum chip button
-          if (kconv >= 0.018) {
-            [spec3000k, spec4500k, specHorti].forEach(b => b.classList.remove('active'));
-            specHorti.classList.add('active');
-          } else if (Math.abs(kconv - 0.0155) < 0.0003) {
-            [spec3000k, spec4500k, specHorti].forEach(b => b.classList.remove('active'));
-            spec3000k.classList.add('active');
-          } else {
-            [spec3000k, spec4500k, specHorti].forEach(b => b.classList.remove('active'));
-            spec4500k.classList.add('active');
+        function currentSetup() {
+          const setup = {geometry: state.geometry, plantId: state.plantId, planeMode: state.planeMode};
+          for (const key of numericKeys) setup[key] = state[key];
+          setup.forward = Math.round(state.forward * 100);
+          setup.cmin = plantDB.custom.optMinPPFD;
+          setup.cmax = plantDB.custom.optMaxPPFD;
+          return setup;
+        }
+
+        function validRecord(item) {
+          if (!item || typeof item.label !== 'string' || !item.label.trim() || item.label.length > 48 ||
+              !['point','panel','strip'].includes(item.geometry) || !['horiz','normal'].includes(item.planeMode) ||
+              typeof item.plantId !== 'string' || !Object.hasOwn(plantDB, item.plantId) || item.cmax < item.cmin + 10) return false;
+          return numericKeys.every(key => {
+            if (!Number.isFinite(item[key])) return false;
+            const check = fields.namedItem(key).cloneNode();
+            check.value = item[key];
+            return check.validity.valid;
+          });
+        }
+
+        let library = [];
+        let editing = -1;
+        try {
+          const items = JSON.parse(localStorage.getItem(storageKey) || '[]');
+          if (!Array.isArray(items) || !items.every(validRecord)) throw new Error('Invalid preset library');
+          library = items;
+        } catch {
+          // Avoid overwriting unreadable data and still support private/offline browsing.
+          storageWarning.hidden = false;
+        }
+
+        function persistLibrary() {
+          if (storageWarning.hidden) {
+            try { localStorage.setItem(storageKey, JSON.stringify(library)); }
+            catch { storageWarning.hidden = false; }
           }
+          renderLibrary();
+        }
 
+        function applySetup(item) {
+          setActivePresetLamp(null);
+          for (const key of numericKeys) {
+            if (key !== 'cmin' && key !== 'cmax') state[key] = key === 'forward' ? item[key] / 100 : item[key];
+          }
+          state.geometry = item.geometry;
+          state.plantId = item.plantId;
+          state.planeMode = item.planeMode;
+          if (item.plantId === 'custom') {
+            inputCustomMin.value = plantDB.custom.optMinPPFD = item.cmin;
+            inputCustomMax.value = plantDB.custom.optMaxPPFD = item.cmax;
+          }
+          syncControls();
           recomputePhysics();
         }
 
-        presetDoc35.addEventListener('click', () => {
-          // Document theoretical model
-          applyPreset(35.0, 100.0, 120.0, 0.0150, 30.0, 0.0, 1.0, presetDoc35);
-        });
+        function highlightSaved() {
+          if (!library.length) return;
+          const setup = currentSetup();
+          const active = !presetLampButtons.some(btn => btn.classList.contains('active'));
+          savedList.querySelectorAll('.apply-preset').forEach((btn, i) => {
+            const matches = active && Object.keys(setup).every(key =>
+              (state.plantId !== 'custom' && (key === 'cmin' || key === 'cmax')) || setup[key] === library[i][key]);
+            btn.classList.toggle('active', matches);
+            btn.setAttribute('aria-pressed', matches);
+          });
+        }
 
-        presetSansi36.addEventListener('click', () => {
-          // Sansi 36W with 60 deg optical lenses (exact darkroom manufacturer test: 268 umol at 1ft / 30.5cm)
-          applyPreset(36.0, 75.0, 60.0, 0.0190, 30.5, 0.0, 0.41, presetSansi36);
-        });
+        function renderLibrary() {
+          document.getElementById('preset-library').hidden = !library.length;
+          savedList.replaceChildren();
+          library.forEach((item, i) => {
+            const row = document.createElement('div');
+            row.className = 'preset-row';
+            const use = document.createElement('button');
+            use.className = 'btn apply-preset';
+            use.textContent = item.label;
+            use.title = `${item.powerW} W · z=${item.targetZCm} cm · ${item.photoperiodH} h`;
+            use.onclick = () => applySetup(item);
+            const edit = document.createElement('button');
+            edit.className = 'btn edit-preset';
+            edit.dataset.editor = 'edit';
+            edit.textContent = window.presetText ? window.presetText('edit') : 'Modifica';
+            edit.setAttribute('aria-haspopup', 'dialog');
+            edit.onclick = () => openEditor(i);
+            row.append(use, edit);
+            savedList.append(row);
+          });
+          highlightSaved();
+        }
 
-        presetBulb15.addEventListener('click', () => {
-          // Standard household 15W LED bulb
-          applyPreset(15.0, 95.0, 120.0, 0.0150, 20.0, 0.0, 1.0, presetBulb15);
-        });
+        function openEditor(index) {
+          editing = index;
+          const item = index < 0 ? {...currentSetup(), label: ''} : library[index];
+          document.getElementById('preset-title').textContent = window.presetText(index < 0 ? 'create' : 'edit_title');
+          document.getElementById('preset-note').textContent = window.presetText(storageWarning.hidden ? 'local' : 'session');
+          // Use compact translated labels in the narrow editor columns.
+          fields.namedItem('geometry').replaceChildren(...Array.from(sourceGeometry.options,
+            o => new Option(o.text.split(' · ')[0].replace('30 × 30 cm', '30×30'), o.value)));
+          fields.namedItem('plantId').replaceChildren(...Array.from(selectPlant.options,
+            o => new Option(o.text.split(' (')[0], o.value)));
+          fields.namedItem('planeMode').replaceChildren(new Option(btnPlaneHoriz.textContent.replace(/^[🌿🎯]\s*/u, ''), 'horiz'),
+                                                       new Option(btnPlaneNormal.textContent.replace(/^[🌿🎯]\s*/u, ''), 'normal'));
+          for (const key of ['label','geometry','planeMode','plantId',...numericKeys]) fields.namedItem(key).value = item[key];
+          updateDraft();
+          editor.showModal();
+          editor.scrollTop = 0;
+        }
 
-        presetSpot8.addEventListener('click', () => {
-          // Collimated 8W GU10 spot
-          applyPreset(8.0, 90.0, 38.0, 0.0150, 25.0, 0.0, 0.65, presetSpot8);
-        });
+        function readDraft() {
+          const item = {label: fields.namedItem('label').value.trim()};
+          for (const key of ['geometry','planeMode','plantId']) item[key] = fields.namedItem(key).value;
+          for (const key of numericKeys) item[key] = fields.namedItem(key).valueAsNumber;
+          if (item.plantId !== 'custom') {
+            item.cmin = plantDB.custom.optMinPPFD;
+            item.cmax = plantDB.custom.optMaxPPFD;
+          }
+          return item;
+        }
 
-        presetBoard65.addEventListener('click', () => {
-          // Quantum board Samsung LM301H
-          applyPreset(65.0, 195.0, 120.0, 0.0190, 45.0, 0.0, 0.95, presetBoard65);
-        });
+        function updateDraft() {
+          deleteBtn.hidden = editing < 0;
+          confirmBtn.hidden = true;
+          const item = readDraft();
+          const name = fields.namedItem('label');
+          const duplicate = library.some((v,i) => i !== editing && v.label.toLowerCase() === item.label.toLowerCase());
+          name.setCustomValidity(!item.label ? window.presetText('blank') : duplicate ? window.presetText('duplicate') : '');
+          for (const key of ['cmin','cmax']) {
+            const field = fields.namedItem(key);
+            field.disabled = field.parentElement.hidden = item.plantId !== 'custom';
+          }
+          const reversed = item.plantId === 'custom' && item.cmax < item.cmin + 10;
+          fields.namedItem('cmax').setCustomValidity(reversed ? window.presetText('range') : '');
+          const preview = document.getElementById('preset-preview');
+          if (duplicate || reversed || numericKeys.some(key => !fields.namedItem(key).validity.valid)) {
+            preview.textContent = window.presetText(duplicate ? 'duplicate' : reversed ? 'range' : 'invalid');
+            return;
+          }
+          const source = Lighting.model({...item, forward:item.forward / 100}, item.planeMode === 'horiz' ? 'horizontal' : 'normal');
+          const ppfd = source.ppfd(item.targetZCm, item.targetRCm);
+          const plant = plantDB[item.plantId];
+          const limits = item.plantId === 'custom' ? [item.cmin,item.cmax] : [plant.optMinPPFD,plant.optMaxPPFD];
+          const level = displayLevel(ppfd, limits, ppfd >= 100 ? 1 : 2);
+          const dose = displayLevel(ppfd * item.photoperiodH * .0036, plant.dliTarget, 2);
+          preview.textContent = `PPFD ${level} µmol m⁻² s⁻¹ · DLI ${dose} mol m⁻² d⁻¹`;
+        }
 
-        presetStrip20.addEventListener('click', () => {
-          // Linear under-cabinet grow strip
-          applyPreset(20.0, 100.0, 120.0, 0.0160, 18.0, 0.0, 0.90, presetStrip20);
+        document.getElementById('new-preset').onclick = () => openEditor(-1);
+        document.getElementById('cancel-preset').onclick = () => editor.close();
+        form.addEventListener('input', updateDraft);
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          const item = readDraft();
+          if (!validRecord(item)) return;
+          if (editing < 0) library.push(item);
+          else library[editing] = item;
+          persistLibrary();
+          applySetup(item);
+          editor.close();
         });
+        deleteBtn.onclick = () => {
+          deleteBtn.hidden = true;
+          confirmBtn.hidden = false;
+          confirmBtn.focus();
+        };
+        confirmBtn.onclick = () => {
+          if (editing < 0) return;
+          library.splice(editing, 1);
+          persistLibrary();
+          editor.close();
+        };
+        renderLibrary();
 
         // Theory modal
         btnOpenTheory.addEventListener('click', () => {
@@ -3463,11 +3328,11 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
         if (btnShareUrl) {
           btnShareUrl.addEventListener('click', () => {
-            const params = new URLSearchParams(window.location.search);
+            const params = new URLSearchParams({v: '2', geometry: state.geometry});
             params.set('w', state.powerW);
             params.set('eff', state.efficacyLmW);
             params.set('beam', state.beamAngleDeg);
-            params.set('opt', Math.round(state.optConfinement * 100));
+            params.set('opt', Math.round(state.forward * 100));
             params.set('z', state.targetZCm);
             params.set('r', state.targetRCm);
             params.set('k', state.kConv);
@@ -3501,59 +3366,42 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
         function loadStateFromUrl() {
           const params = new URLSearchParams(window.location.search);
-          if (!params.has('w') && !params.has('plant') && !params.has('z')) return;
-
+          if (!['w','plant','z','beam','geometry'].some(key => params.has(key))) return;
           setActivePresetLamp(null);
-          if (params.has('w')) {
-            state.powerW = Math.max(1, Math.min(200, parseFloat(params.get('w')) || 35));
-            sliderPower.value = state.powerW;
+          // Read through the actual range controls to share bounds and step rules.
+          function read(key, slider) {
+            const raw = params.get(key);
+            if (raw && raw.trim() && Number.isFinite(Number(raw))) slider.value = Number(raw);
+            return slider.valueAsNumber;
           }
-          if (params.has('eff')) {
-            state.efficacyLmW = Math.max(40, Math.min(220, parseFloat(params.get('eff')) || 100));
-            sliderEfficacy.value = state.efficacyLmW;
+          state.powerW = read('w', sliderPower);
+          state.efficacyLmW = read('eff', sliderEfficacy);
+          state.beamAngleDeg = read('beam', sliderBeam);
+          state.targetZCm = read('z', sliderZ);
+          state.targetRCm = read('r', sliderR);
+          state.kConv = read('k', sliderKconv);
+          state.photoperiodH = read('h', sliderHours);
+          if (params.get('v') === '2') {
+            state.forward = read('opt', sliderOptEff) / 100;
+          } else if (params.has('opt')) {
+            // Legacy confinement was not a forward fraction. Recover known old presets.
+            const old = {'36,75,60,41,0.019':'sansi36', '10,90,60,45,0.019':'sansi10',
+                         '65,195,120,95,0.019':'board65', '20,100,120,90,0.016':'strip20'};
+            const key = old[[state.powerW,state.efficacyLmW,state.beamAngleDeg,Number(params.get('opt')),state.kConv].join(',')];
+            if (key) Object.assign(state, Lighting.presets[key], {targetZCm: state.targetZCm});
+            showToast(document.documentElement.lang === 'it' ? 'Link precedente: ricalcolo con il nuovo modello, flusso frontale 100%.' : 'Legacy link: recalculated with new model, 100% forward flux.');
           }
-          if (params.has('beam')) {
-            state.beamAngleDeg = Math.max(15, Math.min(160, parseFloat(params.get('beam')) || 120));
-            sliderBeam.value = state.beamAngleDeg;
-          }
-          if (params.has('opt')) {
-            const optPct = Math.max(25, Math.min(100, parseFloat(params.get('opt')) || 100));
-            state.optConfinement = optPct / 100.0;
-            sliderOptEff.value = optPct;
-          }
-          if (params.has('z')) {
-            state.targetZCm = Math.max(8, Math.min(120, parseFloat(params.get('z')) || 30));
-            sliderZ.value = state.targetZCm;
-          }
-          if (params.has('r')) {
-            state.targetRCm = Math.max(-60, Math.min(60, parseFloat(params.get('r')) || 0));
-            sliderR.value = state.targetRCm;
-          }
-          if (params.has('k')) {
-            state.kConv = Math.max(0.011, Math.min(0.023, parseFloat(params.get('k')) || 0.015));
-            sliderKconv.value = state.kConv;
-          }
-          if (params.has('h')) {
-            state.photoperiodH = Math.max(1, Math.min(24, parseFloat(params.get('h')) || 12));
-            sliderHours.value = state.photoperiodH;
-          }
-          if (params.has('plant') && plantDB[params.get('plant')]) {
-            state.plantId = params.get('plant');
-            selectPlant.value = state.plantId;
-          }
-          if (params.has('cmin') && inputCustomMin) {
-            inputCustomMin.value = parseFloat(params.get('cmin')) || 150;
-          }
-          if (params.has('cmax') && inputCustomMax) {
-            inputCustomMax.value = parseFloat(params.get('cmax')) || 350;
-          }
+          const geometry = params.get('geometry');
+          if (['point','strip','panel'].includes(geometry)) state.geometry = geometry;
+          const plant = params.get('plant');
+          if (plant && Object.hasOwn(plantDB, plant)) state.plantId = plant;
+          setActivePresetLamp(presetLampButtons.find(button => sameLamp(Lighting.presets[button.id.slice(7)])));
+          if (params.get('plane') === 'normal') state.planeMode = 'normal';
+          syncControls();
           if (state.plantId === 'custom') {
+            if (params.has('cmin')) inputCustomMin.value = params.get('cmin');
+            if (params.has('cmax')) inputCustomMax.value = params.get('cmax');
             updateCustomPlantTargets();
-          }
-          if (params.get('plane') === 'normal') {
-            state.planeMode = 'normal';
-            btnPlaneNormal.classList.add('active');
-            btnPlaneHoriz.classList.remove('active');
           }
           const viewParam = params.get('view');
           if (viewParam === 'cone' || viewParam === 'heatmap' || viewParam === 'chart') {
@@ -3563,6 +3411,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
 
         // --- Keyboard Shortcuts (Escape & Arrow Nudging) ---
         window.addEventListener('keydown', (e) => {
+          if (editor.open) return;
           if (e.key === 'Escape') {
             theoryModal.classList.remove('open');
             closeSheet();
@@ -3579,7 +3428,7 @@ print(f"PPFD at 30 cm: {res_30['ppfd']:.1f} µmol/m²/s") # 185.6 µmol</code></
             recomputePhysics();
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            state.targetZCm = Math.max(8, Math.round(state.targetZCm - step));
+            state.targetZCm = Math.max(5, Math.round(state.targetZCm - step));
             sliderZ.value = state.targetZCm;
             recomputePhysics();
           } else if (e.key === 'ArrowRight') {
